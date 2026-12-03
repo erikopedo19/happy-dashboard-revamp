@@ -1,21 +1,24 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Calendar, BarChart3, Settings, MoreHorizontal, Globe, UserCheck, Briefcase, Users, X } from 'lucide-react';
+import { LayoutDashboard, Calendar, CalendarPlus, ChevronRight, BarChart3, Settings, MoreHorizontal, Globe, UserCheck, Briefcase, Users, Scissors, Megaphone, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogClose } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { haptic } from '@/lib/haptics';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { GlassDock, type DockItem } from '@/components/GlassDock';
-import { RollingText } from '@/components/RollingText';
 import { useOrganization } from '@/hooks/use-organization';
 import { canAccessPage, isRestrictedMember } from '@/lib/pageAccess';
 import { prefetchRouteData } from '@/lib/prefetch';
 
 interface MoreItem {
   label: string;
-  icon: any;
+  icon: LucideIcon;
   path: string;
   isNew?: boolean;
 }
@@ -28,128 +31,69 @@ const mainItems: DockItem[] = [
 ];
 
 const moreItems: MoreItem[] = [
-  { label: 'Services', icon: 'scissors', path: '/services' },
-  { label: 'Customers', icon: 'users', path: '/customers' },
-  { label: 'Booking', icon: 'globe', path: '/booking-page' },
-  { label: 'Stylists', icon: 'user-check', path: '/stylists' },
-  { label: 'Teams', icon: 'briefcase', path: '/teams' },
-  { label: 'Rent & Staff', icon: 'megaphone', path: '/aggelies/manage', isNew: true },
+  { label: 'Services', icon: Scissors, path: '/services' },
+  { label: 'Customers', icon: Users, path: '/customers' },
+  { label: 'Booking', icon: Globe, path: '/booking-page' },
+  { label: 'Stylists', icon: UserCheck, path: '/stylists' },
+  { label: 'Teams', icon: Briefcase, path: '/teams' },
+  { label: 'Rent & Staff', icon: Megaphone, path: '/aggelies/manage', isNew: true },
 ];
 
-const MoreOverlay = ({ open, onClose, items }: { open: boolean; onClose: () => void; items: MoreItem[] }) => {
+const MoreOverlay = ({ open, onClose, items, showBooking }: { open: boolean; onClose: () => void; items: MoreItem[]; showBooking: boolean }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-
-  // Lock body scroll while the overlay is open
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [open]);
+  const reduceMotion = useReducedMotion();
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="more-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="fixed inset-0 z-[100]"
-          style={{
-            background: 'rgba(6, 6, 10, 0.62)',
-            backdropFilter: 'saturate(160%) blur(22px)',
-            WebkitBackdropFilter: 'saturate(160%) blur(22px)',
-          }}
-          onClick={onClose}
+    <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
+      <DialogPortal>
+        <DialogOverlay className="z-[100] bg-background/70 backdrop-blur-md" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="phone-launcher fixed inset-x-3 bottom-3 z-[101] mx-auto max-h-[85dvh] max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-lg outline-none"
         >
-          {/* Soft ambient glow */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-[#FF2D46]/20 blur-[110px]"
-          />
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="pointer-events-none absolute bottom-24 -left-20 h-80 w-80 rounded-full bg-[#fb923c]/10 blur-[120px]"
-          />
-
-          {/* Menu items — bottom right, slide up staggered */}
-          <div
-            className="absolute bottom-0 right-0 flex flex-col items-end gap-1.5 px-7 pb-[calc(var(--sab,env(safe-area-inset-bottom))+7.5rem)]"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div aria-hidden className="mx-auto mb-5 h-1 w-9 rounded-full bg-muted-foreground/30" />
+          <div className="mb-6 flex items-center justify-between">
+            <DialogTitle className="text-2xl tracking-normal">Your workspace</DialogTitle>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" aria-label="Close menu" className="rounded-full bg-muted"><X /></Button>
+            </DialogClose>
+          </div>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-5">
             {items.map((item, i) => {
-              const isActive =
-                location.pathname === item.path ||
-                location.pathname.startsWith(item.path + '/');
+              const Icon = item.icon;
+              const active = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (
-                <motion.button
-                  key={item.path}
-                  type="button"
-                  initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 280,
-                    damping: 28,
-                    delay: 0.04 + (moreItems.length - 1 - i) * 0.04,
-                  }}
-                  onPointerDown={() => prefetchRouteData(queryClient, item.path, user?.id)}
-                  onClick={() => {
-                    onClose();
-                    navigate(item.path);
-                  }}
-                  className="group flex items-center gap-3 py-1 text-right active:scale-[0.97] transition-transform"
-                >
-                  <RollingText
-                    text={item.label}
-                    variant="roll"
-                    stagger={0.025}
-                    className={cn(
-                      'text-[34px] font-bold tracking-tight leading-[1.25]',
-                      item.isNew
-                        ? 'nav-shimmer-new'
-                        : isActive
-                        ? 'text-[#FF2D46]'
-                        : 'text-white'
-                    )}
-                  />
-                </motion.button>
+                <motion.div key={item.path}
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: reduceMotion ? 0 : i * 0.035 }}>
+                  <Button variant="ghost"
+                    aria-current={active ? 'page' : undefined}
+                    onPointerDown={() => prefetchRouteData(queryClient, item.path, user?.id)}
+                    onClick={() => { haptic('selection'); onClose(); navigate(item.path); }}
+                    className="h-auto min-h-24 w-full flex-col gap-2 rounded-2xl px-1 py-2 tracking-normal hover:bg-muted">
+                    <span className={cn('grid h-14 w-14 place-items-center rounded-2xl border', active ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-muted text-foreground')}>
+                      <Icon className="!h-6 !w-6" />
+                    </span>
+                    <span className="w-full whitespace-normal text-center text-xs leading-4">{item.label}</span>
+                  </Button>
+                </motion.div>
               );
             })}
-
-            {/* Close button */}
-            <motion.button
-              type="button"
-              aria-label="Close menu"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30, delay: 0.16 }}
-              onClick={onClose}
-              className="mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-white/12 border border-white/10 text-white active:scale-90 transition-transform"
-              style={{
-                backdropFilter: 'blur(14px)',
-                WebkitBackdropFilter: 'blur(14px)',
-              }}
-            >
-              <X className="h-5 w-5" />
-            </motion.button>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          {showBooking && <div className="mt-6 border-t border-border pt-4">
+            <Button variant="ghost" className="h-12 w-full justify-between rounded-xl bg-muted px-4 tracking-normal"
+              onClick={() => { haptic('light'); onClose(); navigate('/agenda'); }}>
+              <span className="flex items-center gap-2"><CalendarPlus className="text-primary" />New booking</span>
+              <ChevronRight className="text-muted-foreground" />
+            </Button>
+          </div>}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
   );
 };
 
@@ -184,7 +128,7 @@ export const MobileDockInner = () => {
   const glassItems: DockItem[] = [
     ...visibleMainItems.map((item) => ({
       ...item,
-      prefetch: item.to ? () => prefetchRouteData(queryClient, item.to!, user?.id) : undefined,
+      prefetch: () => { if (item.to) prefetchRouteData(queryClient, item.to, user?.id); },
     })),
     { label: 'More', icon: MoreHorizontal, onClick: () => setMoreOpen(true), color: '#FF2D46' },
   ];
@@ -202,7 +146,7 @@ export const MobileDockInner = () => {
 
   return createPortal(
     <>
-      <MoreOverlay open={moreOpen} onClose={() => setMoreOpen(false)} items={visibleMoreItems} />
+      <MoreOverlay key={location.pathname} open={moreOpen} onClose={() => setMoreOpen(false)} items={visibleMoreItems} showBooking={!allowedPages || canAccessPage(allowedPages, "/agenda")} />
       <GlassDock items={glassItems} activeIndex={activeIndex} />
     </>,
     document.body,

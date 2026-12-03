@@ -17,3 +17,4 @@ Booking PayPal uses the platform's PayPal app with each barber's PayPal email as
 Pro subscription payment methods (including PayPal) come from Stripe Checkout's dashboard-managed methods, not a separate PayPal billing flow, so Stripe stays the single source of truth for renewals and cancellations.
 Cancelling a past-due Pro plan ends it immediately and voids its open invoices; paid-up plans cancel at period end.
 - Cancelling Pro stops every live Stripe plan the member has (not only the newest), and gifted Pro cancels server-side via `subscribers.pro_cancelled_at`; this guarantees no charge after cancelling.
+Mobile navigation uses semantic surface tokens and accessible dialog primitives; dock targets stay at least 44px and retain labels when compact to keep phone navigation usable.

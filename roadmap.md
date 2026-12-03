@@ -1,5 +1,8 @@
 # Current work
 
+- [x] Polish phone navigation with a compact icon launcher, readable dock labels and reduced-motion-aware feedback; verified menu/navigation in isolated UI fixtures at 320, 375 and 430px in both themes.
+- [ ] Verify the new phone navigation with a real signed-in account and physical iPhone haptics; blocked by unavailable external Supabase session and device runtime.
+
 - [x] Recheck published Pro purchase consent and sign-in handoff; 37 purchase, access, cancellation and reminder regression checks pass (2026-11-25).
 - [x] Inspect live reminder records: daily job ran November 25; latest reminder recorded November 22. No checkout attempts or provider-linked member plans found.
 - [ ] Complete a real Pro purchase and verify unlocked access and received emails; account erikballiu19@gmail.com confirmed on Free with no Stripe plans (2026-11-26); waits on user-entered card payment. External Supabase does not provide a signed-in test session. Auto-renewing plans receive receipts, not expiry reminders; ending-plan reminders currently use a three-day window.
