@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 // One-off "Cutzioo v2" announcement to the 50 most active shop owners.
 // Each recipient is logged once (campaign v2_launch, period "once"), so re-runs never duplicate.
 /* eslint-disable */
@@ -10,29 +11,20 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const LIMIT = 50;
-const LOGO = "https://cutzioo.com/__l5e/assets-v1/73db5242-2eb7-4a09-ae43-1ef5358c6085/cutzioo-check.png";
 const esc = (s: string) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-const html = (name: string) => `<!DOCTYPE html><html><body style="margin:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:24px;border:1px solid #e5e5ea;">
-<tr><td style="padding:32px 32px 0;"><img src="${LOGO}" width="34" height="34" alt="Cutzioo" style="border-radius:10px;display:block;"/></td></tr>
-<tr><td style="padding:18px 32px 4px;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:10px;">Introducing</div>
-<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;">Cutzioo v2 is here ✨</h1></td></tr>
-<tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;color:#48484a;">
-<p style="margin:0 0 14px;">Hi ${esc(name)}, you're one of our most active barbers, so you're hearing it first. We rebuilt Cutzioo to feel like a real iPhone app.</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f7;border-radius:16px;margin-bottom:14px;">
-<tr><td style="padding:16px 18px 6px;font-size:14px;">✓ <strong>Fresh redesign:</strong> cleaner, faster, smoother</td></tr>
-<tr><td style="padding:0 18px 6px;font-size:14px;">✓ <strong>Drag & drop agenda:</strong> move or swap bookings; clients get the new time by email</td></tr>
-<tr><td style="padding:0 18px 6px;font-size:14px;">✓ <strong>Barbershop map:</strong> pin your shop so nearby clients find you</td></tr>
-<tr><td style="padding:0 18px 6px;font-size:14px;">✓ <strong>Swipe to find a barber:</strong> clients discover you in seconds</td></tr>
-<tr><td style="padding:0 18px 16px;font-size:14px;">✓ <strong>Smart add-on advice</strong> in Subscription</td></tr>
-</table>
-<p style="margin:0;">Open the app and pin your location. It's the quickest way to get new clients from the map.</p></td></tr>
-<tr><td style="padding:28px 32px 8px;"><a href="https://cutzioo.com/admin" style="display:block;text-align:center;background:#1c1c1e;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:15px 24px;border-radius:14px;">Explore Cutzioo v2</a></td></tr>
-<tr><td style="padding:20px 32px 36px;text-align:center;font-size:12px;color:#a1a1a6;">You're receiving this because you have a Cutzioo account.</td></tr>
-</table></td></tr></table></body></html>`;
+const html = (name: string) => emailLayout(`${emailHeading('Cutzioo v2 is here.')}
+<p style="margin:0 0 20px;color:${emailTheme.muted};">Hi ${esc(name)}, you're one of our most active barbers, so you're hearing it first. We rebuilt Cutzioo to feel like a real iPhone app.</p>
+<ul style="margin:0 0 20px;padding-left:20px;color:${emailTheme.muted};">
+<li style="margin-bottom:10px;"><strong>Fresh redesign:</strong> cleaner, faster, smoother</li>
+<li style="margin-bottom:10px;"><strong>Drag &amp; drop agenda:</strong> move or swap bookings; clients get the new time by email</li>
+<li style="margin-bottom:10px;"><strong>Barbershop map:</strong> pin your shop so nearby clients find you</li>
+<li style="margin-bottom:10px;"><strong>Swipe to find a barber:</strong> clients discover you in seconds</li>
+<li><strong>Smart add-on advice</strong> in Subscription</li></ul>
+<p style="margin:0 0 24px;color:${emailTheme.muted};">Open the app and pin your location. It's the quickest way to get new clients from the map.</p>
+${emailButton('Explore Cutzioo v2', 'https://cutzioo.com/admin')}
+<p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">You're receiving this because you have a Cutzioo account.</p>`, 'Cutzioo v2 is here: redesigned, with new features.');
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });

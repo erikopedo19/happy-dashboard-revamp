@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 // Sends automated review-request emails for premium barbers who enabled the feature.
 // Invoked on a schedule by pg_cron. Idempotent per appointment.
 // Uses the Brevo connector via the Lovable gateway (same setup as send-booking-confirmation).
@@ -37,48 +38,16 @@ const escapeHtml = (s: string) =>
 
 function renderEmail(c: Candidate) {
   const link = `${APP_URL}/review/${c.cancel_token}`;
-  const accent = c.brand_color || "#0A84FF";
-  const svc = c.service_name ? ` for your ${escapeHtml(c.service_name)}` : "";
-  const name = c.customer_name ? escapeHtml(c.customer_name.split(" ")[0]) : "there";
-  const biz = escapeHtml(c.business_name);
-  const stars = [1, 2, 3, 4, 5]
-    .map(
-      (n) =>
-        `<a href="${link}?rating=${n}" style="display:inline-block;margin:0 3px;padding:8px 10px;text-decoration:none;font-size:22px;color:#c7c7cc;">★</a>`,
-    )
-    .join("");
+  const svc = c.service_name ? ` for your ${escapeHtml(c.service_name)}` : '';
+  const name = c.customer_name ? escapeHtml(c.customer_name.split(' ')[0]) : 'there';
+  const stars = [1, 2, 3, 4, 5].map(n => `<a href="${link}?rating=${n}" aria-label="${n} stars" style="display:inline-block;padding:8px 10px;text-decoration:none;font-size:26px;color:${emailTheme.accent};">★</a>`).join('');
+  return emailLayout(`${emailHeading('How was your visit?')}
+    <p style="margin:0 0 20px;color:${emailTheme.muted};">Hi ${name}, thanks for choosing <strong>${escapeHtml(c.business_name)}</strong>${svc}. Your feedback takes 10 seconds and really helps.</p>
+    <div style="margin:0 0 20px;">${stars}</div>
+    ${emailButton('Leave a review', link)}
+  `, `How was your visit to ${c.business_name}?`);
 
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;padding:40px 16px;">
-  <tr><td align="center">
-    <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:24px;overflow:hidden;border:1px solid #e5e5ea;">
-      <tr><td style="padding:36px 32px 8px;text-align:center;">
-        <div style="font-size:12px;color:#8e8e93;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:10px;">Feedback</div>
-        <h1 style="margin:0;font-size:22px;font-weight:700;color:#1c1c1e;letter-spacing:-0.01em;">How was your visit?</h1>
-      </td></tr>
-      <tr><td style="padding:16px 32px 8px;">
-        <p style="margin:0;font-size:15px;line-height:1.6;color:#48484a;text-align:center;">
-          Hi ${name}, thanks for choosing <strong style="color:#1c1c1e;">${biz}</strong>${svc}. Your feedback takes 10 seconds and really helps.
-        </p>
-      </td></tr>
-      <tr><td style="padding:16px 32px 4px;text-align:center;">
-        ${stars}
-      </td></tr>
-      <tr><td style="padding:12px 32px 28px;text-align:center;">
-        <a href="${link}" style="display:inline-block;background:${accent};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 28px;border-radius:14px;">Leave a review</a>
-      </td></tr>
-      <tr><td style="padding:0 32px 28px;text-align:center;">
-        <div style="height:1px;background:#e5e5ea;margin-bottom:16px;"></div>
-        <div style="font-size:11px;color:#8e8e93;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">
-          Powered by <span style="color:${accent};font-weight:700;">Cutzioo</span>
-        </div>
-      </td></tr>
-    </table>
-  </td></tr>
-</table>
-</body></html>`;
+
 }
 
 serve(async (req: Request) => {

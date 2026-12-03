@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 /* eslint-disable */
 declare const Deno: { env: { get(key: string): string | undefined } };
 
@@ -175,104 +176,28 @@ function buildHtml(opts: {
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
     : "";
 
-  const row = (label: string, value: string, accentColor?: string) => `
-    <tr><td style="padding:0 0 6px;font-size:12px;color:#8c8c92;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">${escapeHtml(label)}</td></tr>
-    <tr><td style="padding:0 0 16px;font-size:16px;font-weight:600;color:${accentColor || "#121214"};">${value}</td></tr>`;
+  const row = (label: string, value: string) => `<tr><td style="padding:12px 12px 12px 0;vertical-align:top;width:32%;border-bottom:1px solid ${emailTheme.border};font-size:13px;color:${emailTheme.muted};">${escapeHtml(label)}</td><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-weight:600;">${value}</td></tr>`;
+  const details = [
+    row(T.date, escapeHtml(appointmentDate)),
+    row(T.time, `${escapeHtml(appointmentTime)} <span style="color:${emailTheme.muted};font-weight:400;">· ${durationMinutes} ${escapeHtml(T.min)}</span>`),
+    row(T.service, escapeHtml(serviceName)),
+    price != null ? row(T.price, `€${escapeHtml(String(price))}`) : '',
+    stylistName ? row(T.stylist, `${stylistAvatar ? `<img src="${escapeHtml(stylistAvatar)}" width="28" height="28" alt="" style="vertical-align:middle;border-radius:50%;margin-right:8px;">` : ''}${escapeHtml(stylistName)}`) : '',
+    address ? row(T.location, `${escapeHtml(address)}<br><a href="${escapeHtml(mapUrl)}" style="color:${emailTheme.accent};font-weight:400;">${escapeHtml(T.openMaps)}</a>`) : '',
+    notes ? row(T.note, escapeHtml(notes)) : '',
+  ].join('');
+  return emailLayout(`
+    <p style="margin:0 0 8px;color:${emailTheme.accent};font-size:13px;">${escapeHtml(T.confirmed)}</p>
+    ${emailHeading(businessName)}
+    <p style="margin:0 0 16px;color:${emailTheme.muted};">${escapeHtml(T.hi)} ${escapeHtml(customerName || '')}, ${escapeHtml(T.bookedFor)} <strong>${escapeHtml(serviceName)}</strong>.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${details}</table>
+    <div style="margin-top:24px;">${emailButton(T.addCal, gcalUrl)}</div>
+    ${manageUrl ? `<p style="margin:20px 0 0;font-size:14px;"><a href="${escapeHtml(rescheduleUrl)}" style="color:${emailTheme.ink};">${escapeHtml(T.reschedule)}</a><span style="padding:0 12px;color:${emailTheme.muted};">·</span><a href="${escapeHtml(cancelUrl)}" style="color:${emailTheme.muted};">${escapeHtml(T.cancel)}</a></p>` : ''}
+    <p style="margin:20px 0 0;font-size:12px;color:${emailTheme.muted};">${escapeHtml(T.icsHint)}</p>
+    ${bookingId ? `<p style="margin:12px 0 0;font-size:12px;color:${emailTheme.muted};">REF · ${escapeHtml(String(bookingId).slice(0, 8))}</p>` : ''}
+  `, `${T.confirmed} · ${businessName} · ${appointmentDate} ${appointmentTime}`, opts.locale || 'en');
 
-  const stylistBlock = stylistName ? `
-    <tr>
-      <td style="padding:18px 22px 4px;">
-        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-          <tr>
-            <td style="vertical-align:middle;padding-right:12px;">
-              ${stylistAvatar
-                ? `<img src="${escapeHtml(stylistAvatar)}" width="36" height="36" style="border-radius:50%;display:block;border:1px solid #eee;" alt="">`
-                : `<div style="width:36px;height:36px;border-radius:50%;background:${accent};opacity:0.85;"></div>`}
-            </td>
-            <td style="vertical-align:middle;">
-              <div style="font-size:11px;color:#8c8c92;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">${escapeHtml(T.stylist)}</div>
-              <div style="font-size:15px;font-weight:650;color:#121214;">${escapeHtml(stylistName)}</div>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>` : "";
 
-  return `<!DOCTYPE html>
-<html lang="${opts.locale || "en"}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f6f6f8;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a1c;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f6f6f8;padding:48px 16px;">
-    <tr><td align="center">
-      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid #e8e8ec;">
-
-        <tr><td style="padding:32px 32px 0;text-align:center;">
-          <div style="display:inline-block;width:40px;height:40px;border-radius:12px;background:${accent};opacity:0.9;"></div>
-        </td></tr>
-
-        <tr><td style="padding:18px 32px 0;text-align:center;">
-          <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;color:#8c8c92;">${escapeHtml(T.confirmed)}</p>
-          <h1 style="margin:0;font-size:26px;font-weight:650;letter-spacing:-0.02em;line-height:1.2;color:#121214;">${escapeHtml(businessName)}</h1>
-        </td></tr>
-
-        <tr><td style="padding:20px 32px 0;">
-          <p style="margin:0;font-size:15px;line-height:1.55;color:#4a4a50;text-align:center;">
-            ${escapeHtml(T.hi)} ${escapeHtml(customerName || "")}, ${escapeHtml(T.bookedFor)} <strong style="color:#121214;">${escapeHtml(serviceName)}</strong>.
-          </p>
-        </td></tr>
-
-        <!-- Appointment card -->
-        <tr><td style="padding:24px 32px 0;">
-          <table width="100%" cellpadding="0" cellspacing="0" style="background:#fafafb;border-radius:20px;border:1px solid #eeeff2;">
-            <tr><td style="padding:22px 22px 6px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-                ${row(T.date, escapeHtml(appointmentDate))}
-                ${row(T.time, `${escapeHtml(appointmentTime)}  <span style="color:#8c8c92;font-weight:500;font-size:14px;">· ${durationMinutes} ${escapeHtml(T.min)}</span>`)}
-                ${row(T.service, escapeHtml(serviceName))}
-                ${price != null ? row(T.price, `€${escapeHtml(String(price))}`, accent) : ""}
-              </table>
-            </td></tr>
-            ${stylistBlock}
-            ${address ? `
-            <tr><td style="padding:14px 22px 20px;">
-              <div style="font-size:11px;color:#8c8c92;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:6px;">${escapeHtml(T.location)}</div>
-              <div style="font-size:14px;color:#3a3a3f;line-height:1.5;">${escapeHtml(address)}</div>
-              <a href="${escapeHtml(mapUrl)}" style="display:inline-block;margin-top:8px;font-size:13px;color:${accent};text-decoration:none;font-weight:600;">${escapeHtml(T.openMaps)}</a>
-            </td></tr>` : ""}
-            ${notes ? `
-            <tr><td style="padding:0 22px 20px;">
-              <div style="font-size:11px;color:#8c8c92;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:6px;">${escapeHtml(T.note)}</div>
-              <div style="font-size:14px;color:#3a3a3f;line-height:1.5;">${escapeHtml(notes)}</div>
-            </td></tr>` : ""}
-          </table>
-        </td></tr>
-
-        <!-- Actions -->
-        ${manageUrl ? `<tr><td style="padding:24px 32px 0;">
-          <table width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="padding:0 0 8px;">
-              <a href="${escapeHtml(rescheduleUrl)}" style="display:block;text-align:center;background:#121214;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:15px 0;border-radius:14px;">${escapeHtml(T.reschedule)}</a>
-            </td></tr>
-            <tr><td style="padding:0 0 8px;">
-              <a href="${escapeHtml(gcalUrl)}" style="display:block;text-align:center;background:#ffffff;color:#121214;text-decoration:none;font-weight:600;font-size:15px;padding:14px 0;border-radius:14px;border:1px solid #e8e8ec;">${escapeHtml(T.addCal)}</a>
-            </td></tr>
-            <tr><td>
-              <a href="${escapeHtml(cancelUrl)}" style="display:block;text-align:center;background:#ffffff;color:#ff3b30;text-decoration:none;font-weight:600;font-size:15px;padding:14px 0;border-radius:14px;border:1px solid #e8e8ec;">${escapeHtml(T.cancel)}</a>
-            </td></tr>
-          </table>
-          <p style="margin:14px 0 0;text-align:center;font-size:12px;color:#8c8c92;">${escapeHtml(T.icsHint)}</p>
-        </td></tr>` : ""}
-
-        <tr><td style="padding:28px 32px 32px;text-align:center;">
-          <div style="height:1px;background:#eeeff2;margin-bottom:22px;"></div>
-          ${bookingId ? `<div style="font-size:11px;color:#9a9aa2;font-family:'SF Mono',SFMono-Regular,monospace;letter-spacing:0.04em;margin-bottom:10px;">REF · ${escapeHtml(String(bookingId).slice(0, 8))}</div>` : ""}
-          <a href="${APP_URL}" style="text-decoration:none;font-size:11px;color:#8c8c92;letter-spacing:0.04em;text-transform:uppercase;font-weight:600;">Powered by <span style="color:${accent};font-weight:700;">Cutzioo</span></a>
-        </td></tr>
-
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
 }
 
 serve(async (req: Request) => {

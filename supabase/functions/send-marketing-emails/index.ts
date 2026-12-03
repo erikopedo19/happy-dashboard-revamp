@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 // Scheduled marketing email engine (Brevo via Lovable gateway).
 // Campaigns: welcome_24h, activation_setup, inactive_14d, milestone_200, monthly_recap.
 // Hard cap: 30 emails per calendar day (UTC). Per user: max 1 per day, max 2 per rolling 7 days.
@@ -18,7 +19,6 @@ const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
 const SENDER_EMAIL = "hello@cutzioo.com";
 const SENDER_NAME = "Cutzioo";
 const APP_URL = "https://cutzioo.com";
-const LOGO_URL = "https://cutzioo.com/__l5e/assets-v1/73db5242-2eb7-4a09-ae43-1ef5358c6085/cutzioo-check.png";
 const DAILY_CAP = 30;
 
 const esc = (s: string) =>
@@ -32,31 +32,15 @@ function shell(opts: {
   ctaUrl: string;
   footer?: string;
 }) {
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;padding:40px 16px;">
-  <tr><td align="center">
-    <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:24px;overflow:hidden;border:1px solid #e5e5ea;">
-      <tr><td style="padding:32px 32px 0;">
-        <img src="${LOGO_URL}" width="34" height="34" alt="Cutzioo" style="display:block;border:0;width:34px;height:34px;border-radius:10px;" />
-      </td></tr>
-      <tr><td style="padding:18px 32px 4px;">
-        <div style="font-size:11px;color:#8e8e93;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:10px;">${esc(opts.kicker)}</div>
-        <h1 style="margin:0;font-size:23px;font-weight:700;color:#1c1c1e;letter-spacing:-0.02em;line-height:1.3;">${opts.title}</h1>
-      </td></tr>
-      <tr><td style="padding:16px 32px 0;font-size:15px;line-height:1.7;color:#48484a;">${opts.body}</td></tr>
-      <tr><td style="padding:28px 32px 8px;">
-        <a href="${opts.ctaUrl}" style="display:block;text-align:center;background:#1c1c1e;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:15px 24px;border-radius:14px;">${esc(opts.ctaLabel)}</a>
-      </td></tr>
-      <tr><td style="padding:20px 32px 36px;text-align:center;font-size:12px;line-height:1.6;color:#a1a1a6;">
-        ${opts.footer ?? "You're receiving this because you have a Cutzioo account."}
-      </td></tr>
-    </table>
-    <p style="margin:14px 0 0;font-size:12px;color:#a1a1a6;">© Cutzioo</p>
-  </td></tr>
-</table>
-</body></html>`;
+  return emailLayout(`
+    <p style="margin:0 0 8px;font-size:13px;color:${emailTheme.accent};">${esc(opts.kicker)}</p>
+    <h1 style="margin:0 0 20px;font-size:26px;line-height:1.25;font-weight:600;">${opts.title}</h1>
+    <div style="color:${emailTheme.muted};">${opts.body}</div>
+    <div style="margin-top:24px;">${emailButton(opts.ctaLabel, opts.ctaUrl)}</div>
+    <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">${opts.footer ?? "You're receiving this because you have a Cutzioo account."}</p>
+  `, opts.kicker);
+
+
 }
 
 function barChart(weekly: Array<{ label: string; booked: number; cancelled: number }>) {
@@ -70,21 +54,21 @@ function barChart(weekly: Array<{ label: string; booked: number; cancelled: numb
       const bw = Math.round((booked / max) * 100);
       const cw = Math.round((cancelled / max) * 100);
       return `<tr>
-  <td style="padding:6px 10px 6px 0;font-size:12px;color:#8e8e93;white-space:nowrap;">${esc(r.label)}</td>
+  <td style="padding:6px 10px 6px 0;font-size:12px;color:${emailTheme.muted};white-space:nowrap;">${esc(r.label)}</td>
   <td style="padding:6px 0;">
-    <div style="background:#1c1c1e;height:10px;border-radius:6px;width:${bw}%;min-width:2px;display:block;"></div>
-    ${cancelled > 0 ? `<div style="background:#e5b3b3;height:6px;border-radius:6px;width:${cw}%;min-width:2px;display:block;margin-top:4px;"></div>` : ""}
+    <div style="background:${emailTheme.ink};height:10px;border-radius:6px;width:${bw}%;min-width:2px;display:block;"></div>
+    ${cancelled > 0 ? `<div style="background:${emailTheme.accent};height:6px;border-radius:6px;width:${cw}%;min-width:2px;display:block;margin-top:4px;"></div>` : ""}
   </td>
-  <td align="right" style="padding:6px 0 6px 10px;font-size:12px;color:#48484a;white-space:nowrap;">${booked}${cancelled > 0 ? ` · <span style="color:#c0392b;">${cancelled}</span>` : ""}</td>
+  <td align="right" style="padding:6px 0 6px 10px;font-size:12px;color:${emailTheme.muted};white-space:nowrap;">${booked}${cancelled > 0 ? ` · <span style="color:${emailTheme.accent};">${cancelled}</span>` : ""}</td>
 </tr>`;
     })
     .join("");
-  return `<div style="margin-top:18px;padding:16px 18px;border:1px solid #e5e5ea;border-radius:16px;">
-  <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;">Weekly activity</div>
+  return `<div style="margin-top:18px;padding:16px 18px;border:1px solid ${emailTheme.border};border-radius:6px;">
+  <div style="font-size:12px;color:${emailTheme.muted};margin-bottom:8px;">Weekly activity</div>
   <table width="100%" cellpadding="0" cellspacing="0">${bars}</table>
-  <div style="margin-top:10px;font-size:11px;color:#a1a1a6;">
-    <span style="display:inline-block;width:8px;height:8px;background:#1c1c1e;border-radius:2px;"></span> Booked
-    &nbsp;&nbsp;<span style="display:inline-block;width:8px;height:8px;background:#e5b3b3;border-radius:2px;"></span> Cancelled
+  <div style="margin-top:10px;font-size:11px;color:${emailTheme.muted};">
+    <span style="display:inline-block;width:8px;height:8px;background:${emailTheme.ink};border-radius:2px;"></span> Booked
+    &nbsp;&nbsp;<span style="display:inline-block;width:8px;height:8px;background:${emailTheme.accent};border-radius:2px;"></span> Cancelled
   </div>
 </div>`;
 }
@@ -132,7 +116,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
         title: "Come back and keep your bookings in one place",
         body: `<p style="margin:0 0 14px;">Hi ${esc(c.firstName)}, we haven't seen a booking on your Cutzioo agenda in a while.</p>
 <p style="margin:0 0 14px;">Share your link once and clients book themselves. No DMs, no missed calls, no double bookings.</p>
-<p style="margin:0;padding:14px 16px;background:#f2f2f7;border-radius:14px;font-size:14px;">🎁 Reach <strong>200 appointments</strong> on Cutzioo and we'll give you <strong>a free month of Premium</strong>.</p>`,
+<p style="margin:0;padding:14px 16px;background:${emailTheme.background};border-radius:6px;font-size:14px;">🎁 Reach <strong>200 appointments</strong> on Cutzioo and we'll give you <strong>a free month of Premium</strong>.</p>`,
         ctaLabel: "Open my agenda",
         ctaUrl: `${APP_URL}/agenda`,
       }),
@@ -145,7 +129,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
         kicker: "Milestone",
         title: `${c.total} appointments and counting`,
         body: `<p style="margin:0 0 14px;">Nice work, ${esc(c.firstName)}. You've booked <strong>${c.total}</strong> appointments through Cutzioo.</p>
-<p style="margin:0;padding:14px 16px;background:#f2f2f7;border-radius:14px;font-size:14px;">Hit <strong>200</strong> and your next month of Premium is on us. Just <strong>${c.remaining}</strong> to go.</p>`,
+<p style="margin:0;padding:14px 16px;background:${emailTheme.background};border-radius:6px;font-size:14px;">Hit <strong>200</strong> and your next month of Premium is on us. Just <strong>${c.remaining}</strong> to go.</p>`,
         ctaLabel: "Keep booking",
         ctaUrl: `${APP_URL}/agenda`,
       }),
@@ -163,7 +147,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
   <li style="margin-bottom:8px;"><strong>Block your days off</strong> so clients never book you on a break.</li>
   <li><strong>Turn on review requests:</strong> ratings bring in new clients on their own.</li>
 </ol>
-<p style="margin:0;font-size:14px;color:#8e8e93;">We only send this once a month.</p>`,
+<p style="margin:0;font-size:14px;color:${emailTheme.muted};">We only send this once a month.</p>`,
         ctaLabel: "Open Cutzioo",
         ctaUrl: `${APP_URL}/agenda`,
       }),
@@ -190,7 +174,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
         title: `You're outgrowing the free plan, ${esc(c.firstName)}`,
         body: `<p style="margin:0 0 14px;">You've been taking bookings on Cutzioo regularly. Nice. The free plan stops at <strong>20 appointments a month</strong>, and that ceiling gets close fast.</p>
 <p style="margin:0 0 14px;">Premium is <strong>$9 / month</strong>. Here's what you get:</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f7;border-radius:16px;margin-bottom:14px;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:${emailTheme.background};border-radius:6px;margin-bottom:14px;">
   <tr><td style="padding:16px 18px 6px;font-size:14px;">✓ <strong>Unlimited bookings:</strong> no monthly cap</td></tr>
   <tr><td style="padding:0 18px 6px;font-size:14px;">✓ Unlimited services, clients & stylists</td></tr>
   <tr><td style="padding:0 18px 6px;font-size:14px;">✓ Your own website page for your shop</td></tr>
@@ -198,7 +182,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
   <tr><td style="padding:0 18px 6px;font-size:14px;">✓ Automatic review requests & reminders</td></tr>
   <tr><td style="padding:0 18px 16px;font-size:14px;">✓ Card payments at booking</td></tr>
 </table>
-<p style="margin:0;font-size:14px;color:#8e8e93;">Cancel any time. One tap in Settings.</p>`,
+<p style="margin:0;font-size:14px;color:${emailTheme.muted};">Cancel any time. One tap in Settings.</p>`,
         ctaLabel: "Get Premium for $9/month",
         ctaUrl: `${APP_URL}/pricing`,
       }),
@@ -212,10 +196,10 @@ const CAMPAIGNS: Record<string, Campaign> = {
         kicker: "Monthly recap",
         title: "Here's how last month went",
         body: `<p style="margin:0 0 16px;">Hi ${esc(c.firstName)}, a quick look at your last full month on Cutzioo.</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f7;border-radius:16px;">
-  <tr><td style="padding:16px 18px;font-size:14px;color:#8e8e93;">Booked</td><td align="right" style="padding:16px 18px;font-size:17px;font-weight:700;">${c.month}</td></tr>
-  <tr><td style="padding:0 18px 12px;font-size:14px;color:#8e8e93;">Cancelled</td><td align="right" style="padding:0 18px 12px;font-size:17px;font-weight:700;color:#c0392b;">${c.cancelled}</td></tr>
-  <tr><td style="padding:0 18px 16px;font-size:14px;color:#8e8e93;">All time</td><td align="right" style="padding:0 18px 16px;font-size:17px;font-weight:700;">${c.total}</td></tr>
+<table width="100%" cellpadding="0" cellspacing="0" style="background:${emailTheme.background};border-radius:6px;">
+  <tr><td style="padding:16px 18px;font-size:14px;color:${emailTheme.muted};">Booked</td><td align="right" style="padding:16px 18px;font-size:17px;font-weight:700;">${c.month}</td></tr>
+  <tr><td style="padding:0 18px 12px;font-size:14px;color:${emailTheme.muted};">Cancelled</td><td align="right" style="padding:0 18px 12px;font-size:17px;font-weight:700;color:${emailTheme.accent};">${c.cancelled}</td></tr>
+  <tr><td style="padding:0 18px 16px;font-size:14px;color:${emailTheme.muted};">All time</td><td align="right" style="padding:0 18px 16px;font-size:17px;font-weight:700;">${c.total}</td></tr>
 </table>
 ${barChart(c.weekly)}
 <p style="margin:16px 0 0;font-size:14px;">Share your booking link again this week. It's the easiest way to grow next month's number.</p>`,

@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme, escapeEmail } from "../_shared/email-design.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -55,7 +56,6 @@ Deno.serve(async (req) => {
 
     const claimUrl = `${APP_URL}/waitlist/claim/${claimToken}`;
     const barberName = barber?.business_name || barber?.full_name || 'Your barber';
-    const accent = barber?.brand_color || '#e0c4a8';
     const when = appt
       ? `${appt.appointment_date} at ${String(appt.appointment_time).slice(0, 5)}`
       : 'soon';
@@ -71,16 +71,12 @@ Deno.serve(async (req) => {
           from: 'Cutzioo <noreply@cutzioo.com>',
           to: [entry.client_email],
           subject: `A slot just opened with ${barberName}!`,
-          html: `
-            <div style="font-family:-apple-system,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#fff;border-radius:16px;">
-              <div style="height:6px;border-radius:6px;background:${accent};margin-bottom:20px;"></div>
-              <h1 style="font-size:22px;margin:0 0 8px;color:#111;">🎉 A slot just opened!</h1>
-              <p style="color:#444;line-height:1.5;">Hi ${entry.client_name || 'there'}, a cancellation just freed a slot with <b>${barberName}</b> on <b>${when}</b>.</p>
-              <p style="color:#444;line-height:1.5;">You're first in line. You have <b>10 minutes</b> to claim it before it rolls to the next person.</p>
-              <a href="${claimUrl}" style="display:inline-block;background:${accent};color:#fff;font-weight:600;padding:14px 24px;border-radius:12px;text-decoration:none;margin-top:12px;">Claim this slot</a>
-              <p style="color:#999;font-size:12px;margin-top:24px;">Offer expires at ${new Date(entry.offer_expires_at).toLocaleTimeString()}.</p>
-            </div>
-          `,
+          html: emailLayout(`${emailHeading('A slot just opened!')}
+            <p style="margin:0 0 16px;color:${emailTheme.muted};">Hi ${escapeEmail(entry.client_name || 'there')}, a cancellation just freed a slot with <strong>${escapeEmail(barberName)}</strong> on <strong>${escapeEmail(when)}</strong>.</p>
+            <p style="margin:0 0 24px;color:${emailTheme.muted};">You're first in line. You have <strong>10 minutes</strong> to claim it before it rolls to the next person.</p>
+            ${emailButton('Claim this slot', claimUrl)}
+            <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">Offer expires at ${escapeEmail(new Date(entry.offer_expires_at).toLocaleTimeString())}.</p>
+          `, `A slot just opened with ${barberName}.`),
         }),
       }).catch(() => {});
     }

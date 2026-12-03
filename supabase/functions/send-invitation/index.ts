@@ -1,7 +1,8 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { canSendInvitation, escapeHtml } from "./logic.ts";
+import { canSendInvitation } from "./logic.ts";
 
 const Body = z.object({ token: z.string().uuid() });
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -27,7 +28,6 @@ Deno.serve(async (request) => {
     if (!canSendInvitation(invite, canManage)) return json({ error: "This invitation is unavailable or has expired." }, 403);
     if (!z.string().email().safeParse(invite.email).success) return json({ error: "Invalid recipient email." }, 400);
     const { data: org } = await client.from("organizations").select("name").eq("id", invite.org_id).maybeSingle();
-    const name = escapeHtml(org?.name || "your salon");
     const link = `https://cutzioo.com/onboarding?invite=${encodeURIComponent(parsed.data.token)}`;
     const lovable = Deno.env.get("LOVABLE_API_KEY"), brevo = Deno.env.get("BREVO_API_KEY");
     if (!lovable || !brevo) return json({ error: "Email is not configured. Copy the invitation link instead." }, 503);
@@ -35,7 +35,7 @@ Deno.serve(async (request) => {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": brevo },
       body: JSON.stringify({ sender: { name: "Cutzioo", email: "hello@cutzioo.com" }, to: [{ email: invite.email }], subject: `You're invited to join ${org?.name || "a salon"} on Cutzioo`,
-        htmlContent: `<!doctype html><html><body style="font-family:-apple-system,Arial,sans-serif;background:#f2f2f7;padding:32px;color:#1c1c1e"><main style="max-width:480px;margin:auto"><h1>Join ${name}</h1><p>You've been invited to join your colleagues on Cutzioo.</p><p><a href="${link}" style="display:inline-block;background:#ff375f;color:#ffffff;padding:14px 24px;border-radius:12px;text-decoration:none">Accept invitation</a></p><p>Sign in or create an account using the email address this invitation was sent to.</p><p>This invitation expires in seven days. If you weren't expecting it, you can ignore this email.</p></main></body></html>`,
+        htmlContent: emailLayout(`${emailHeading(`Join ${org?.name || 'your salon'}`)}<p style="margin:0 0 24px;color:${emailTheme.muted};">You've been invited to join your colleagues on Cutzioo.</p>${emailButton('Accept invitation', link)}<p style="margin:24px 0 16px;color:${emailTheme.muted};">Sign in or create an account using the email address this invitation was sent to.</p><p style="margin:0;font-size:12px;color:${emailTheme.muted};">This invitation expires in seven days. If you weren't expecting it, you can ignore this email.</p>`, `You're invited to join ${org?.name || 'a salon'} on Cutzioo.`),
         textContent: `You've been invited to join ${org?.name || "a salon"} on Cutzioo. Accept: ${link}. Use the email address this was sent to. If you weren't expecting it, ignore this message.` }),
     });
     if (!response.ok) {

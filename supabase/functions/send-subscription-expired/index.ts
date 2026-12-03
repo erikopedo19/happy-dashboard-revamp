@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 /* eslint-disable */
 declare const Deno: { env: { get(key: string): string | undefined } };
 
@@ -22,54 +23,24 @@ function esc(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-function page(inner: string) {
-  return `<!DOCTYPE html><html><body style="margin:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:24px;border:1px solid #e5e5ea;overflow:hidden;">
-${inner}
-</table></td></tr></table></body></html>`;
-}
-
 function html(name: string, endedOn: string) {
-  return page(`
-<tr><td style="padding:36px 32px 8px;text-align:center;">
-  <div style="display:inline-block;width:56px;height:56px;border-radius:18px;background:#FF375F;color:#fff;font-size:26px;line-height:56px;margin-bottom:16px;">★</div>
-  <h1 style="margin:0;font-size:23px;font-weight:700;letter-spacing:-0.02em;">Your Cutzioo subscription has expired</h1>
-</td></tr>
-<tr><td style="padding:16px 32px 0;">
-  <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#48484a;">Hi <strong style="color:#1c1c1e;">${esc(name || "there")}</strong>,</p>
-  <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#48484a;">
-    Your Cutzioo Pro plan ended on <strong style="color:#1c1c1e;">${esc(endedOn)}</strong>. Your account is still here. It's just back on the free plan,
-    so Pro features like unlimited bookings, teams and analytics are paused.
-  </p>
-  <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#48484a;">
-    Renewing takes less than a minute and everything picks up right where you left off.
-  </p>
-</td></tr>
-<tr><td style="padding:20px 32px 36px;text-align:center;">
-  <a href="${APP_URL}/pricing" style="display:inline-block;background:#FF375F;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 30px;border-radius:999px;">Renew Cutzioo Pro</a>
-  <p style="margin:16px 0 0;font-size:12px;color:#8e8e93;">Questions? Just reply to this email.</p>
-</td></tr>`);
+  return emailLayout(`${emailHeading('Your Pro plan has ended.')}
+    <p style="margin:0 0 16px;color:${emailTheme.muted};">Hi ${esc(name || 'there')},</p>
+    <p style="margin:0 0 16px;color:${emailTheme.muted};">Your Cutzioo Pro plan ended on <strong>${esc(endedOn)}</strong>. Your account is still here. It's just back on the free plan, so Pro features like unlimited bookings, teams and analytics are paused.</p>
+    <p style="margin:0 0 24px;color:${emailTheme.muted};">Renewing takes less than a minute and everything picks up right where you left off.</p>
+    ${emailButton('Renew Cutzioo Pro', `${APP_URL}/pricing`)}
+    <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">Questions? Just reply to this email.</p>
+  `, `Your Cutzioo Pro plan ended on ${endedOn}.`);
 }
 
 function soonHtml(name: string, endsOn: string, daysLeft: number) {
-  const when = daysLeft <= 1 ? "tomorrow" : `in ${daysLeft} days`;
-  return page(`
-<tr><td style="padding:36px 32px 8px;text-align:center;">
-  <div style="display:inline-block;width:56px;height:56px;border-radius:18px;background:#FF375F;color:#fff;font-size:26px;line-height:56px;margin-bottom:16px;">★</div>
-  <h1 style="margin:0;font-size:23px;font-weight:700;letter-spacing:-0.02em;">Your Cutzioo Pro expires ${esc(when)}</h1>
-</td></tr>
-<tr><td style="padding:16px 32px 0;">
-  <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#48484a;">Hi <strong style="color:#1c1c1e;">${esc(name || "there")}</strong>,</p>
-  <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#48484a;">
-    Just a heads-up: your Cutzioo Pro membership ends on <strong style="color:#1c1c1e;">${esc(endsOn)}</strong>.
-    Renew now and there'll be no gap: unlimited bookings, your team and your map listing stay exactly as they are.
-  </p>
-</td></tr>
-<tr><td style="padding:20px 32px 36px;text-align:center;">
-  <a href="${APP_URL}/pricing" style="display:inline-block;background:#FF375F;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 30px;border-radius:999px;">Renew Cutzioo Pro</a>
-  <p style="margin:16px 0 0;font-size:12px;color:#8e8e93;">Questions? Just reply to this email.</p>
-</td></tr>`);
+  const when = daysLeft <= 1 ? 'tomorrow' : `in ${daysLeft} days`;
+  return emailLayout(`${emailHeading(`Your Pro plan ends ${when}.`)}
+    <p style="margin:0 0 16px;color:${emailTheme.muted};">Hi ${esc(name || 'there')},</p>
+    <p style="margin:0 0 24px;color:${emailTheme.muted};">Just a heads-up: your Cutzioo Pro membership ends on <strong>${esc(endsOn)}</strong>. Renew now and there'll be no gap: unlimited bookings, your team and your map listing stay exactly as they are.</p>
+    ${emailButton('Renew Cutzioo Pro', `${APP_URL}/pricing`)}
+    <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">Questions? Just reply to this email.</p>
+  `, `Your Cutzioo Pro membership ends on ${endsOn}.`);
 }
 
 async function sendEmail(

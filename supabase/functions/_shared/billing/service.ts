@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme, escapeEmail } from "../email-design.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { BillingSubscription, subscriptionFields, cancellationKey, renewalResetFields, cancelMode } from './logic.ts';
 import { shouldApplySubscription } from './purchase.ts';
@@ -34,7 +35,7 @@ export async function sendBillingEmail(admin: ReturnType<typeof adminClient>, us
     const response = await fetch('https://connector-gateway.lovable.dev/brevo/smtp/email', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Connection-Api-Key': brevo, Authorization: `Bearer ${gateway}` },
       body: JSON.stringify({ sender: { email: 'hello@cutzioo.com', name: 'Cutzioo' }, to: [{ email }], subject,
-        htmlContent: `<h1>${subject}</h1><p>${detail}</p><p><a href="https://cutzioo.com/settings">Manage your membership</a></p>`,
+        htmlContent: emailLayout(`${emailHeading(subject)}<p style="margin:0 0 24px;color:${emailTheme.muted};">${escapeEmail(detail)}</p>${emailButton('Manage your membership', 'https://cutzioo.com/settings')}`, detail),
         textContent: `${subject}\n\n${detail}\n\nManage your membership: https://cutzioo.com/settings`,
         headers: { 'idempotencyKey': key },
       }),

@@ -1,3 +1,4 @@
+import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 // Morning briefing for the Cutzioo owner: yesterday's sales, bookings and open tasks,
 // written by Lovable AI and emailed once per day at 9:00 Athens time.
 /* eslint-disable */
@@ -12,7 +13,6 @@ import { briefingDates, localDayRangeUtc, money, shouldSendNow } from "./logic.t
 const OWNER_EMAIL = "erikballiu19@gmail.com";
 const OWNER_ID = "4b74e9f1-2628-4292-889b-aa3082eef7a3";
 const CAMPAIGN = "owner_briefing";
-const LOGO = "https://cutzioo.com/__l5e/assets-v1/73db5242-2eb7-4a09-ae43-1ef5358c6085/cutzioo-check.png";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -130,28 +130,20 @@ async function writeBriefing(facts: unknown, runId?: string) {
   return JSON.parse(text) as { subject: string; summary: string; highlights: string[]; todo: string[] };
 }
 
-const stat = (label: string, value: unknown) =>
-  `<td style="padding:12px 14px;background:#f2f2f7;border-radius:14px;width:50%;"><div style="font-size:11px;color:#8e8e93;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">${esc(label)}</div><div style="font-size:20px;font-weight:700;margin-top:4px;">${esc(value)}</div></td>`;
-const list = (items: string[]) => items.map((t) => `<tr><td style="padding:0 0 8px;font-size:14px;line-height:1.55;color:#3a3a3c;">• ${esc(t)}</td></tr>`).join("");
-
+const stat = (label: string, value: unknown) => `<tr><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};color:${emailTheme.muted};font-size:13px;">${esc(label)}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-size:18px;font-weight:600;">${esc(value)}</td></tr>`;
+const list = (items: string[]) => items.map(t => `<li style="margin-bottom:8px;">${esc(t)}</li>`).join('');
 function renderEmail(f: any, b: { summary: string; highlights: string[]; todo: string[] }) {
-  const day = new Date(`${f.yesterday}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  return `<!DOCTYPE html><html><body style="margin:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 14px;"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:24px;border:1px solid #e5e5ea;">
-<tr><td style="padding:28px 28px 0;"><img src="${LOGO}" width="32" height="32" alt="Cutzioo" style="border-radius:9px;display:block;"/></td></tr>
-<tr><td style="padding:16px 28px 0;"><div style="font-size:11px;color:#8e8e93;letter-spacing:.12em;text-transform:uppercase;font-weight:600;">Morning briefing · ${esc(day)}</div>
-<p style="margin:10px 0 0;font-size:16px;line-height:1.6;">${esc(b.summary)}</p></td></tr>
-<tr><td style="padding:20px 28px 0;"><table width="100%" cellpadding="0" cellspacing="6">
-<tr>${stat("Pro income", f.sales.pro_subscription_income)}${stat("Card payments", f.sales.card_payments_total)}</tr>
-<tr>${stat("New bookings", f.bookings.new_bookings_made)}${stat("New sign-ups", f.bookings.new_signups)}</tr>
-<tr>${stat("Today's bookings", f.open_tasks.todays_bookings)}${stat("Failed payments", f.open_tasks.failed_pro_payments)}</tr>
-</table></td></tr>
-<tr><td style="padding:20px 28px 0;"><div style="font-size:13px;font-weight:700;margin-bottom:8px;">Yesterday</div><table width="100%" cellpadding="0" cellspacing="0">${list(b.highlights)}</table></td></tr>
-<tr><td style="padding:12px 28px 0;"><div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#d1365a;">To do today</div><table width="100%" cellpadding="0" cellspacing="0">${list(b.todo)}</table></td></tr>
-<tr><td style="padding:22px 28px 8px;"><a href="https://cutzioo.com/superadmin/dashboard" style="display:block;text-align:center;background:#1c1c1e;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 22px;border-radius:14px;">Open admin</a></td></tr>
-<tr><td style="padding:14px 28px 28px;text-align:center;font-size:11.5px;color:#a1a1a6;">Written by AI from your app's numbers · sent daily at 9:00 Athens time</td></tr>
-</table></td></tr></table></body></html>`;
+  const day = new Date(`${f.yesterday}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return emailLayout(`${emailHeading('Morning briefing')}
+    <p style="margin:0 0 16px;font-size:13px;color:${emailTheme.muted};">${esc(day)}</p>
+    <p style="margin:0 0 20px;">${esc(b.summary)}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+    ${stat('Pro income', f.sales.pro_subscription_income)}${stat('Card payments', f.sales.card_payments_total)}${stat('New bookings', f.bookings.new_bookings_made)}${stat('New sign-ups', f.bookings.new_signups)}${stat("Today's bookings", f.open_tasks.todays_bookings)}${stat('Failed payments', f.open_tasks.failed_pro_payments)}</table>
+    <h2 style="margin:24px 0 12px;font-size:16px;font-weight:600;">Yesterday</h2><ul style="margin:0;padding-left:20px;color:${emailTheme.muted};">${list(b.highlights)}</ul>
+    <h2 style="margin:24px 0 12px;font-size:16px;font-weight:600;">To do today</h2><ul style="margin:0 0 24px;padding-left:20px;color:${emailTheme.muted};">${list(b.todo)}</ul>
+    ${emailButton('Open admin', 'https://cutzioo.com/superadmin/dashboard')}
+    <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">Written by AI from your app's numbers · sent daily at 9:00 Athens time</p>
+  `, `Morning briefing · ${day}`);
 }
 
 Deno.serve(async (req) => {
