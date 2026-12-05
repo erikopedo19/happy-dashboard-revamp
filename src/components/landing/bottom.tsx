@@ -191,7 +191,7 @@ export function FooterCta() {
         </Reveal>
         <Reveal delay={0.05}>
           <p className="mx-auto mt-4 max-w-md text-[15px] text-white/70">
-            Set up your shop in under two minutes. Your first month is on us.
+            Start with the Free plan. Upgrade to paid Pro whenever you're ready.
           </p>
         </Reveal>
         <Reveal delay={0.1}>
