@@ -7,18 +7,13 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePremium } from "@/hooks/use-premium";
 import { haptic } from "@/lib/haptics";
+import { proTrialKey, proTrialRemaining, startProTrial } from "@/lib/pro-trial";
 
 interface PremiumGateProps {
   children: ReactNode;
   featureName: string;
   description?: string;
   perks?: string[];
-}
-
-const TRIAL_DURATION = 10 * 60 * 1000;
-
-function trialStorageKey(userId: string, featureName: string) {
-  return `pro-trial:v2:${userId}:${featureName}`;
 }
 
 function formatRemainingTime(milliseconds: number) {
@@ -37,34 +32,24 @@ export function PremiumGate({
   const { loading, isPremium, error, refresh } = usePremium();
   const navigate = useNavigate();
   const userId = user?.id ?? "anon";
-  const storageKey = trialStorageKey(userId, featureName);
+  const storageKey = proTrialKey(userId);
   const [trial, setTrial] = useState<{ key: string; startedAt: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const trialStart = trial?.key === storageKey ? trial.startedAt : null;
-  const remaining = trialStart === null ? 0 : Math.max(0, TRIAL_DURATION - (now - trialStart));
+  const remaining = trialStart === null ? 0 : proTrialRemaining(trialStart, now);
   const trialActive = trialStart !== null && remaining > 0;
   const locked = !authLoading && !loading && !isPremium && !error && trialStart !== null && !trialActive;
 
   useEffect(() => {
     if (authLoading || loading || isPremium || error) return;
 
-    let startedAt: number | null = null;
     const currentTime = Date.now();
-    try {
-      const stored = Number(window.localStorage.getItem(storageKey));
-      if (Number.isFinite(stored) && stored > 0 && stored <= currentTime) {
-        startedAt = stored;
-      }
-      if (startedAt === null) {
-        startedAt = currentTime;
-        window.localStorage.setItem(storageKey, String(startedAt));
-      }
-    } catch {
-      startedAt = currentTime;
-    }
+    let store: Storage | null = null;
+    try { store = window.localStorage; } catch { /* storage blocked */ }
+    const startedAt = startProTrial(store, userId, currentTime);
     setTrial({ key: storageKey, startedAt });
     setNow(currentTime);
-  }, [authLoading, error, isPremium, loading, storageKey]);
+  }, [authLoading, error, isPremium, loading, storageKey, userId]);
 
   useEffect(() => {
     if (!trialActive) return;
