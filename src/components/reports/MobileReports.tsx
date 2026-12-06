@@ -7,15 +7,16 @@ import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { money } from "@/components/reports/money";
 import type { RangeValue, ReportsAnalytics, ReviewRow, TopCustomerRow } from "@/components/reports/reportsData";
+import { Button } from "@/components/ui/button";
 import { CountUp, EASE_OUT, Reveal, ServiceMixCard, pctDelta, type MetricKey, type SeriesPoint, type Totals } from "@/components/reports/ReportsVisuals";
 
-const ACCENT = "#FF2D46";
-const GREEN = "#30D158";
-const BLUE = "#0A84FF";
-const INDIGO = "#5E5CE6";
-const ORANGE = "#FF9F0A";
-const YELLOW = "#FFD60A";
-const CARD = "#1C1C1E";
+const ACCENT = "hsl(var(--primary))";
+const GREEN = "hsl(var(--success))";
+const BLUE = "hsl(var(--phone-blue))";
+const INDIGO = "hsl(var(--phone-violet))";
+const ORANGE = "hsl(var(--warning))";
+const YELLOW = "hsl(var(--warning))";
+const CARD = "hsl(var(--card))";
 const SPRING = { type: "spring" as const, duration: 0.45, bounce: 0 };
 
 const num = new Intl.NumberFormat("en-US");
@@ -45,25 +46,25 @@ function Segmented<T extends string>({ options, value, onChange, className }: {
 }) {
   const idx = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <div role="tablist" className={cn("relative flex rounded-full bg-[rgba(118,118,128,0.24)] p-[2px] shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.06)]", className)}>
+    <div role="tablist" className={cn("relative flex rounded-full bg-muted p-[2px] shadow-none", className)}>
       <span
         aria-hidden
-        className="absolute bottom-[2px] left-[2px] top-[2px] rounded-full bg-[#636366] shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+        className="absolute bottom-[2px] left-[2px] top-[2px] rounded-full bg-card shadow-none transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
         style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${idx * 100}%)` }}
       />
       {options.map((o) => {
         const active = o.value === value;
         return (
-          <button
+          <Button variant="ghost"
             key={o.value}
             role="tab"
             type="button"
             aria-selected={active}
             onClick={() => { if (!active) { haptic("selection"); onChange(o.value); } }}
-            className="relative h-[30px] flex-1 rounded-full px-2 text-[13px] font-semibold text-white"
+            className="relative h-11 flex-1 rounded-full px-2 text-[13px] font-semibold text-foreground"
           >
             <span className={cn("transition-opacity duration-200", active ? "opacity-100" : "opacity-60")}>{o.label}</span>
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -74,7 +75,7 @@ function Card({ children, className, onTap }: { children: ReactNode; className?:
   return (
     <div
       onClick={onTap}
-      className={cn("rounded-[22px] p-4 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)]", onTap && "cursor-pointer transition-transform duration-150 ease-out active:scale-[0.98]", className)}
+      className={cn("rounded-lg p-4 shadow-none", onTap && "cursor-pointer transition-transform duration-150 ease-out active:scale-[0.98]", className)}
       style={{ backgroundColor: CARD }}
     >
       {children}
@@ -85,8 +86,8 @@ function Card({ children, className, onTap }: { children: ReactNode; className?:
 function SectionHeader({ title, aside }: { title: string; aside?: ReactNode }) {
   return (
     <div className="flex items-end justify-between px-1 pb-2 pt-5">
-      <h2 className="text-[22px] font-bold tracking-[-0.02em] text-white">{title}</h2>
-      {aside && <span className="pb-0.5 text-[13px] text-white/45">{aside}</span>}
+      <h2 className="text-[22px] font-bold tracking-normal text-foreground">{title}</h2>
+      {aside && <span className="pb-0.5 text-[13px] text-muted-foreground">{aside}</span>}
     </div>
   );
 }
@@ -94,8 +95,8 @@ function SectionHeader({ title, aside }: { title: string; aside?: ReactNode }) {
 function CardTitle({ color, title, aside }: { color: string; title: string; aside?: ReactNode }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-[14px] font-semibold" style={{ color }}>{title}</span>
-      {aside ?? <ChevronRight className="h-4 w-4 text-white/25" />}
+      <span className="text-[14px] font-semibold text-foreground">{title}</span>
+      {aside}
     </div>
   );
 }
@@ -104,7 +105,7 @@ function Delta({ delta }: { delta: number | null }) {
   const Icon = delta == null || delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus;
   const good = delta == null || delta >= 0;
   return (
-    <span className={cn("inline-flex items-center gap-0.5 text-[13px] font-semibold tabular-nums", good ? "text-[#30D158]" : "text-[#FF5A6E]")}>
+    <span className={cn("inline-flex items-center gap-0.5 text-[13px] font-semibold tabular-nums", good ? "text-success" : "text-primary")}>
       <Icon className="h-3.5 w-3.5" strokeWidth={2.6} />{delta == null ? "New" : `${Math.abs(delta)}%`}
     </span>
   );
@@ -169,7 +170,7 @@ function monotonePath(pts: [number, number][]) {
 function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean; dateRange: RangeValue }) {
   const reduce = useReducedMotion();
   const [metric, setMetric] = useState<MetricKey>("revenue");
-  const m = METRICS.find((x) => x.key === metric)!;
+  const m = METRICS.find((x) => x.key === metric) ?? METRICS[0];
   const data = trend.series.map((p, i) => ({ label: p.label, cur: p[metric], prev: trend.prevSeries[i]?.[metric] ?? 0 }));
   const { active, handlers } = useScrub(data.length);
   const [wrapRef, W] = useWidth<HTMLDivElement>();
@@ -191,13 +192,13 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
       <div className="px-4 pt-4">
         <Segmented<MetricKey> id="metric" value={metric} onChange={setMetric} options={METRICS.map((x) => ({ value: x.key, label: x.label }))} />
         <div className="mt-4 h-[78px]">
-          <p className="text-[13px] font-semibold text-white/45">{point ? point.label : m.title}</p>
+          <p className="text-[13px] font-semibold text-muted-foreground">{point ? point.label : m.title}</p>
           {loading ? (
-            <span className="mt-1.5 block h-10 w-40 animate-pulse rounded-xl bg-white/10" />
+            <span className="mt-1.5 block h-10 w-40 animate-pulse rounded-xl bg-muted" />
           ) : (
-            <CountUp key={metric} instant={!!point} value={point ? point.cur : trend.totals[metric]} format={m.fmt} className="block text-[40px] font-bold leading-tight tracking-[-0.03em] text-white tabular-nums" />
+            <CountUp key={metric} instant={!!point} value={point ? point.cur : trend.totals[metric]} format={m.fmt} className="block text-[40px] font-bold leading-tight tracking-normal text-foreground tabular-nums" />
           )}
-          <div className="flex items-center gap-2 text-[13px] text-white/45">
+          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
             {point ? <span className="tabular-nums">{m.fmt(point.prev)} the period before</span> : (
               <><Delta delta={delta} /><span className="tabular-nums">vs {m.fmt(trend.prevTotals[metric])} before</span></>
             )}
@@ -214,10 +215,10 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
                 <stop offset="100%" stopColor={ACCENT} stopOpacity={0} />
               </linearGradient>
             </defs>
-            {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={PAD_T + f * (H - PAD_T - PAD_B)} y2={PAD_T + f * (H - PAD_T - PAD_B)} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 4" />)}
+            {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={PAD_T + f * (H - PAD_T - PAD_B)} y2={PAD_T + f * (H - PAD_T - PAD_B)} stroke="hsl(var(--border))" strokeDasharray="2 4" />)}
             {/* Same point count → paths morph between metrics. A new range changes the count, so it redraws. */}
             <g key={`${data.length}-${dateRange}`}>
-              <motion.path initial={false} animate={{ d: prevPath }} transition={morph} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} strokeDasharray="3 4" />
+              <motion.path initial={false} animate={{ d: prevPath }} transition={morph} fill="none" stroke="hsl(var(--muted-foreground) / 0.5)" strokeWidth={1.5} strokeDasharray="3 4" />
               <motion.path initial={{ opacity: 0, d: areaPath }} animate={{ opacity: 1, d: areaPath }} transition={{ opacity: { duration: 0.5, delay: reduce ? 0 : 0.3 }, d: morph }} fill="url(#sum-fill)" />
               <motion.path
                 initial={{ pathLength: reduce ? 1 : 0, d: curPath }} animate={{ pathLength: 1, d: curPath }}
@@ -227,15 +228,15 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
             </g>
             {point && active != null && (
               <g>
-                <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="rgba(255,255,255,0.35)" strokeWidth={1} />
-                <circle cx={x(active)} cy={y(point.prev)} r={3} fill="rgba(255,255,255,0.6)" />
+                <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="hsl(var(--muted-foreground))" strokeWidth={1} />
+                <circle cx={x(active)} cy={y(point.prev)} r={3} fill="hsl(var(--muted-foreground))" />
                 <circle cx={x(active)} cy={y(point.cur)} r={5.5} fill={ACCENT} stroke={CARD} strokeWidth={2.5} />
               </g>
             )}
           </svg>
         )}
       </div>
-      <div className="relative h-7 px-4 text-[11px] font-medium text-white/35">
+      <div className="relative h-7 px-4 text-[11px] font-medium text-muted-foreground">
         {ticks.map((i, k) => (
           <span key={i} className={cn("absolute top-1.5", k === 0 ? "left-4" : k === ticks.length - 1 ? "right-4" : "left-1/2 -translate-x-1/2")}>{data[i]?.label}</span>
         ))}
@@ -252,72 +253,21 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
  * runs while on screen and stops entirely with reduced motion. Tap a pole to focus it.
  */
 function BarberPoles({ poles }: { poles: { label: string; value: number; color: string; sub: string }[] }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-40px" });
-  const [seen, setSeen] = useState(false);
-  const [focus, setFocus] = useState(0);
-  useEffect(() => { if (inView) setSeen(true); }, [inView]);
-  const run = inView && !reduce ? "running" : "paused";
-  const f = poles[focus];
-
   return (
-    <Card className="overflow-hidden">
-      <CardTitle color={ACCENT} title="Chair health" aside={<span className="text-[12px] text-white/40">tap a pole</span>} />
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-white/45">{f.label}</p>
-          <p className="text-[34px] font-bold leading-none tracking-tight tabular-nums" style={{ color: f.color }}>
-            <CountUp value={seen ? f.value : 0} format={(n) => String(Math.round(n))} /><span className="text-[18px]">%</span>
-          </p>
-          <p className="mt-1 truncate text-[12px] text-white/40">{f.sub}</p>
+    <Card className="space-y-5">
+      <CardTitle color={ACCENT} title="Activity" aside={<span />} />
+      {poles.map((p) => (
+        <div key={p.label}>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-foreground">{p.label}</p>
+            <span className="text-sm font-semibold tabular-nums text-foreground">{Math.round(p.value)}%</span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, p.value))}%` }} />
+          </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">{p.sub}</p>
         </div>
-      </div>
-
-      <div ref={ref} className="mt-5 flex items-end justify-around">
-        {poles.map((p, i) => {
-          const v = Math.max(0, Math.min(100, p.value)) / 100;
-          const active = i === focus;
-          return (
-            <button
-              key={p.label}
-              type="button"
-              aria-label={`${p.label} ${p.value}%`}
-              onClick={() => { if (!active) { haptic("selection"); setFocus(i); } }}
-              className="flex flex-col items-center gap-2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              style={{ transform: active ? "translateY(-6px)" : "none", opacity: active ? 1 : 0.55 }}
-            >
-              {/* top cap */}
-              <span className="h-3 w-12 rounded-t-[10px] rounded-b-[3px] bg-gradient-to-b from-[#E5E5EA] to-[#8E8E93] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]" />
-              <span className="relative -my-1.5 h-40 w-10 overflow-hidden rounded-[14px] bg-white/[0.06] ring-[0.5px] ring-white/15">
-                {/* liquid */}
-                <motion.span
-                  className="absolute inset-0 block"
-                  initial={{ transform: "translateY(100%)" }}
-                  animate={{ transform: seen ? `translateY(${(1 - v) * 100}%)` : "translateY(100%)" }}
-                  transition={reduce ? { duration: 0 } : { type: "spring", duration: 1.4, bounce: 0.18, delay: 0.1 + i * 0.12 }}
-                >
-                  <span
-                    className="pole-stripes absolute inset-x-0 -top-10 bottom-0"
-                    style={{ backgroundImage: `repeating-linear-gradient(-45deg, ${p.color} 0 10px, rgba(255,255,255,0.92) 10px 20px)`, animationPlayState: run }}
-                  />
-                  <span className="pointer-events-none absolute inset-x-0 -top-[5px] h-[10px] overflow-hidden">
-                    <svg className="pole-wave absolute left-0 top-0 h-full w-[200%]" viewBox="0 0 80 10" preserveAspectRatio="none" style={{ animationPlayState: run }}>
-                      <path d="M0 5 Q10 0 20 5 T40 5 T60 5 T80 5 V10 H0Z" fill={p.color} />
-                    </svg>
-                  </span>
-                </motion.span>
-                {/* glass gloss */}
-                <span className="pointer-events-none absolute inset-y-0 left-[5px] w-[6px] rounded-full bg-white/25 blur-[1px]" />
-                <span className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[inset_-4px_0_8px_rgba(0,0,0,0.35)]" />
-              </span>
-              {/* bottom cap */}
-              <span className="h-3 w-12 rounded-b-[10px] rounded-t-[3px] bg-gradient-to-t from-[#E5E5EA] to-[#8E8E93]" />
-              <span className={cn("mt-1 text-[11.5px] font-semibold transition-colors duration-200", active ? "text-white" : "text-white/50")}>{p.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      ))}
     </Card>
   );
 }
@@ -340,15 +290,15 @@ function InsightsCarousel({ items }: { items: { color: string; title: string; bo
     <div>
       <div ref={ref} onScroll={onScroll} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map(({ color, title, body }) => (
-          <div key={title} className="w-[82%] shrink-0 snap-start rounded-[22px] p-4 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)]" style={{ background: `linear-gradient(150deg, ${color}2e 0%, ${CARD} 55%)` }}>
-            <p className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-white">{title}</p>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-white/60">{body}</p>
+          <div key={title} className="w-[82%] shrink-0 snap-start rounded-lg p-4 shadow-none" >
+            <p className="text-[17px] font-bold leading-snug tracking-normal text-foreground">{title}</p>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{body}</p>
           </div>
         ))}
       </div>
       {items.length > 1 && (
         <div className="mt-2.5 flex justify-center gap-1.5">
-          {items.map((_, i) => <span key={i} className={cn("h-1.5 w-1.5 rounded-full transition-colors duration-200", i === page ? "bg-white" : "bg-white/25")} />)}
+          {items.map((_, i) => <span key={i} className={cn("h-1.5 w-1.5 rounded-full transition-colors duration-200", i === page ? "bg-muted" : "bg-muted/25")} />)}
         </div>
       )}
     </div>
@@ -364,13 +314,13 @@ function Tile({ color, title, value, format, unit, sub, loading }: {
     <Card className="flex flex-col p-3.5">
       <CardTitle color={color} title={title} />
       <div className="mt-auto pt-4">
-        {loading ? <span className="block h-7 w-20 animate-pulse rounded-lg bg-white/10" /> : (
-          <p className="text-[26px] font-bold leading-none tracking-tight text-white tabular-nums">
+        {loading ? <span className="block h-7 w-20 animate-pulse rounded-lg bg-muted" /> : (
+          <p className="text-[26px] font-bold leading-none tracking-normal text-foreground tabular-nums">
             <CountUp value={value} format={format} />
-            {unit && <span className="ml-0.5 text-[14px] font-semibold text-white/45">{unit}</span>}
+            {unit && <span className="ml-0.5 text-[14px] font-semibold text-muted-foreground">{unit}</span>}
           </p>
         )}
-        {sub && <p className="mt-1 truncate text-[12px] text-white/40">{sub}</p>}
+        {sub && <p className="mt-1 truncate text-[12px] text-muted-foreground">{sub}</p>}
       </div>
     </Card>
   );
@@ -396,13 +346,13 @@ function BusyTimes({ hourly, weekly, peakHour, busiestDay }: {
 
   return (
     <Card>
-      <CardTitle color={ORANGE} title="Busy times" aside={<span className="text-[12px] text-white/40">drag to explore</span>} />
+      <CardTitle color={ORANGE} title="Busy times" aside={<span />} />
       <Segmented<"hours" | "days"> id="busy" className="mt-3" value={mode} onChange={setMode} options={[{ value: "hours", label: "Hours" }, { value: "days", label: "Days" }]} />
       <div className="mt-4 h-[52px]">
-        <p className="text-[13px] font-semibold text-white/45">{active == null ? (mode === "hours" ? "Peak hour" : "Busiest day") : mode === "hours" ? "Hour" : "Day"}</p>
-        <p className="text-[26px] font-bold leading-tight tracking-tight text-white tabular-nums">
+        <p className="text-[13px] font-semibold text-muted-foreground">{active == null ? (mode === "hours" ? "Peak hour" : "Busiest day") : mode === "hours" ? "Hour" : "Day"}</p>
+        <p className="text-[26px] font-bold leading-tight tracking-normal text-foreground tabular-nums">
           {shown?.label ?? (mode === "hours" ? peakHour?.hour : busiestDay?.day) ?? "—"}
-          <span className="ml-2 text-[14px] font-semibold text-white/45">{shown?.count ?? 0} {shown?.count === 1 ? "booking" : "bookings"}</span>
+          <span className="ml-2 text-[14px] font-semibold text-muted-foreground">{shown?.count ?? 0} {shown?.count === 1 ? "booking" : "bookings"}</span>
         </p>
       </div>
       <div ref={ref} {...handlers} key={mode} className="mt-3 flex h-32 touch-pan-y select-none items-end gap-[5px]">
@@ -414,13 +364,13 @@ function BusyTimes({ hourly, weekly, peakHour, busiestDay }: {
               <div className="relative w-full flex-1">
                 <motion.div
                   className="absolute inset-x-0 bottom-0 h-full origin-bottom rounded-[5px] transition-colors duration-150"
-                  style={{ backgroundColor: isActive ? "#FFFFFF" : isPeak ? ORANGE : "rgba(255,255,255,0.2)" }}
+                  style={{ backgroundColor: isActive ? "hsl(var(--foreground))" : isPeak ? ACCENT : "hsl(var(--muted))" }}
                   initial={{ transform: reduce ? `scaleY(${Math.max(0.04, b.count / max)})` : "scaleY(0)" }}
                   animate={{ transform: inView ? `scaleY(${Math.max(0.04, b.count / max)})` : "scaleY(0)" }}
                   transition={{ ...SPRING, delay: reduce ? 0 : i * 0.025 }}
                 />
               </div>
-              <span className={cn("mt-1.5 h-3 text-[9.5px] tabular-nums transition-colors duration-150", isActive ? "text-white" : "text-white/35")}>
+              <span className={cn("mt-1.5 h-3 text-[9.5px] tabular-nums transition-colors duration-150", isActive ? "text-foreground" : "text-muted-foreground")}>
                 {mode === "days" || i % 3 === 0 ? b.short : ""}
               </span>
             </div>
@@ -441,19 +391,19 @@ function Heatmap({ grid, max }: { grid: number[][]; max: number }) {
   const inView = useInView(ref, { once: true, margin: "-40px" });
   return (
     <Card>
-      <CardTitle color={ACCENT} title="Demand map" aside={<span className="text-[12px] tabular-nums text-white/50">{cell ? `${days[cell.d]} ${hour(cell.h + 8)} · ${grid[cell.d][cell.h]}` : "tap a square"}</span>} />
+      <CardTitle color={ACCENT} title="Demand map" aside={<span className="text-[12px] tabular-nums text-muted-foreground">{cell ? `${days[cell.d]} ${hour(cell.h + 8)} · ${grid[cell.d][cell.h]}` : ""}</span>} />
       <div ref={ref} className="mt-3 grid grid-cols-[26px_1fr] gap-x-1.5">
-        <div className="grid grid-rows-7 gap-[3px] text-[9.5px] text-white/35">{days.map((d) => <span key={d} className="flex items-center">{d}</span>)}</div>
+        <div className="grid grid-rows-7 gap-[3px] text-[9.5px] text-muted-foreground">{days.map((d) => <span key={d} className="flex items-center">{d}</span>)}</div>
         <div className="grid grid-rows-7 gap-[3px]">
           {grid.map((row, d) => (
             <div key={d} className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
               {row.map((v, h) => (
-                <button
+                <Button variant="ghost"
                   key={h} type="button" aria-label={`${days[d]} ${hour(h + 8)}: ${v} bookings`}
                   onClick={() => { haptic("selection"); setCell({ d, h }); }}
-                  className={cn("rp-heat-cell aspect-square rounded-[4px]", cell?.d === d && cell?.h === h && "ring-2 ring-white")}
+                  className={cn("rp-heat-cell aspect-square rounded-[4px]", cell?.d === d && cell?.h === h && "ring-2 ring-ring")}
                   style={{
-                    backgroundColor: v === 0 ? "rgba(255,255,255,0.06)" : `rgba(255,45,70,${0.2 + (v / Math.max(1, max)) * 0.8})`,
+                    backgroundColor: v === 0 ? "hsl(var(--muted))" : `hsl(var(--primary) / ${0.2 + (v / Math.max(1, max)) * 0.8})`,
                     animationDelay: `${(h + d) * 16}ms`,
                     animationPlayState: inView ? "running" : "paused",
                   }}
@@ -463,7 +413,7 @@ function Heatmap({ grid, max }: { grid: number[][]; max: number }) {
           ))}
         </div>
       </div>
-      <div className="mt-1.5 flex justify-between pl-8 text-[9.5px] text-white/35"><span>8am</span><span>2pm</span><span>8pm</span></div>
+      <div className="mt-1.5 flex justify-between pl-8 text-[9.5px] text-muted-foreground"><span>8am</span><span>2pm</span><span>8pm</span></div>
     </Card>
   );
 }
@@ -480,25 +430,25 @@ function Dayparts({ parts }: { parts: { key: string; range: string; count: numbe
   const best = parts.reduce((b, p) => (p.count > b.count ? p : b), parts[0]);
   return (
     <Card>
-      <CardTitle color={YELLOW} title="Time of day" aside={<span className="text-[12px] text-white/45">{best.key} wins</span>} />
+      <CardTitle color={YELLOW} title="Time of day" aside={<span className="text-[12px] text-muted-foreground">{best.key} wins</span>} />
       <div ref={ref} className="mt-4 grid grid-cols-3 gap-3">
         {parts.map((p, i) => {
           const Icon = icons[i];
           const share = p.count / total;
           return (
             <div key={p.key} className="flex flex-col items-center">
-              <div className="relative h-24 w-full max-w-[64px] overflow-hidden rounded-[16px] bg-white/[0.06] ring-[0.5px] ring-white/10">
+              <div className="relative h-24 w-full max-w-[64px] overflow-hidden rounded-lg bg-muted ring-[0.5px] ring-ring/10">
                 <motion.div
-                  className="absolute inset-0 origin-bottom rounded-[16px]"
-                  style={{ background: `linear-gradient(180deg, ${colors[i]}, ${colors[i]}aa)` }}
+                  className="absolute inset-0 origin-bottom rounded-lg"
+                  style={{ backgroundColor: colors[i] }}
                   initial={{ transform: reduce ? `scaleY(${share})` : "scaleY(0)" }}
                   animate={{ transform: inView ? `scaleY(${share})` : "scaleY(0)" }}
                   transition={{ ...SPRING, duration: 0.7, delay: reduce ? 0 : 0.1 + i * 0.08 }}
                 />
-                <Icon className="absolute left-1/2 top-2 h-4 w-4 -translate-x-1/2 text-white/70" />
+                <Icon className="absolute left-1/2 top-2 h-4 w-4 -translate-x-1/2 text-foreground/70" />
               </div>
-              <p className="mt-2 text-[17px] font-bold tabular-nums text-white">{Math.round(share * 100)}%</p>
-              <p className="text-[11px] text-white/40">{p.key}</p>
+              <p className="mt-2 text-[17px] font-bold tabular-nums text-foreground">{Math.round(share * 100)}%</p>
+              <p className="text-[11px] text-muted-foreground">{p.key}</p>
             </div>
           );
         })}
@@ -514,20 +464,20 @@ function RankedList({ rows }: { rows: { id: string; name: string; sub: string; v
   const ref = useRef<HTMLUListElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const max = Math.max(1, ...rows.map((r) => r.value));
-  const medal = ["#FFD60A", "#C7C7CC", "#FF9F0A"];
+  const medal = [YELLOW, "hsl(var(--muted-foreground))", ORANGE];
   return (
-    <ul ref={ref} className="overflow-hidden rounded-[22px] shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)]" style={{ backgroundColor: CARD }}>
+    <ul ref={ref} className="overflow-hidden rounded-lg shadow-none" style={{ backgroundColor: CARD }}>
       {rows.map((r, i) => (
         <li key={r.id} className="relative flex items-center gap-3 py-3 pl-4 pr-4">
-          {i > 0 && <span className="absolute left-[60px] right-0 top-0 h-px bg-white/[0.07]" />}
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-white" style={{ backgroundColor: `${r.tint}33` }}>
+          {i > 0 && <span className="absolute left-[60px] right-0 top-0 h-px bg-muted" />}
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-foreground" >
             {r.name.slice(0, 1).toUpperCase()}
-            {i < 3 && r.value > 0 && <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-black ring-2 ring-[#1C1C1E]" style={{ backgroundColor: medal[i] }}>{i + 1}</span>}
+            {i < 3 && r.value > 0 && <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-foreground ring-2 ring-card" style={{ backgroundColor: medal[i] }}>{i + 1}</span>}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-medium text-white">{r.name}</p>
+            <p className="truncate text-[15px] font-medium text-foreground">{r.name}</p>
             <div className="mt-1 flex items-center gap-2">
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
                 <motion.div
                   className="h-full origin-left rounded-full" style={{ backgroundColor: r.tint }}
                   initial={{ transform: reduce ? `scaleX(${r.value / max})` : "scaleX(0)" }}
@@ -535,10 +485,10 @@ function RankedList({ rows }: { rows: { id: string; name: string; sub: string; v
                   transition={{ ...SPRING, duration: 0.6, delay: reduce ? 0 : 0.1 + i * 0.05 }}
                 />
               </div>
-              <span className="shrink-0 text-[11.5px] text-white/40">{r.sub}</span>
+              <span className="shrink-0 text-[11.5px] text-muted-foreground">{r.sub}</span>
             </div>
           </div>
-          <p className="shrink-0 text-[15px] font-semibold tabular-nums text-white">{money(r.value)}</p>
+          <p className="shrink-0 text-[15px] font-semibold tabular-nums text-foreground">{money(r.value)}</p>
         </li>
       ))}
     </ul>
@@ -556,35 +506,35 @@ function Reviews({ reviews }: { reviews: ReviewRow[] }) {
   const latest = reviews.find((r) => r.comment);
   return (
     <Card>
-      <CardTitle color={YELLOW} title="Reviews" aside={<span className="text-[12px] text-white/45">{reviews.length} total</span>} />
+      <CardTitle color={YELLOW} title="Reviews" aside={<span className="text-[12px] text-muted-foreground">{reviews.length} total</span>} />
       {reviews.length === 0 ? (
-        <p className="py-5 text-center text-[13px] text-white/40">No reviews yet. Happy clients get a review link after each visit.</p>
+        <p className="py-5 text-center text-[13px] text-muted-foreground">No reviews yet. Happy clients get a review link after each visit.</p>
       ) : (
         <>
           <div ref={ref} className="mt-3 flex items-center gap-5">
             <div className="shrink-0 text-center">
-              <p className="text-[44px] font-bold leading-none tracking-tight text-white tabular-nums">{avg.toFixed(1)}</p>
-              <div className="mt-1.5 flex justify-center gap-0.5">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={cn("h-3 w-3", s <= Math.round(avg) ? "fill-[#FFD60A] text-[#FFD60A]" : "text-white/20")} />)}</div>
+              <p className="text-[44px] font-bold leading-none tracking-normal text-foreground tabular-nums">{avg.toFixed(1)}</p>
+              <div className="mt-1.5 flex justify-center gap-0.5">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={cn("h-3 w-3", s <= Math.round(avg) ? "fill-warning text-warning" : "text-foreground/20")} />)}</div>
             </div>
             <div className="flex-1 space-y-1.5">
               {dist.map(({ s, n }, i) => (
                 <div key={s} className="flex items-center gap-2 text-[11px]">
-                  <span className="w-2.5 text-white/45">{s}</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
-                    <motion.div className="h-full origin-left rounded-full bg-[#FFD60A]"
+                  <span className="w-2.5 text-muted-foreground">{s}</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                    <motion.div className="h-full origin-left rounded-full bg-warning"
                       initial={{ transform: reduce ? `scaleX(${n / reviews.length})` : "scaleX(0)" }}
                       animate={{ transform: inView ? `scaleX(${n / reviews.length})` : "scaleX(0)" }}
                       transition={{ ...SPRING, duration: 0.6, delay: reduce ? 0 : i * 0.05 }} />
                   </div>
-                  <span className="w-4 text-right tabular-nums text-white/40">{n}</span>
+                  <span className="w-4 text-right tabular-nums text-muted-foreground">{n}</span>
                 </div>
               ))}
             </div>
           </div>
           {latest && (
-            <div className="mt-4 rounded-[16px] bg-white/[0.05] p-3 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.08)]">
-              <p className="text-[13.5px] leading-relaxed text-white/75">“{latest.comment}”</p>
-              <p className="mt-1.5 text-[11.5px] text-white/40">— {latest.reviewer_name || "Client"}</p>
+            <div className="mt-4 rounded-lg bg-muted p-3 shadow-none">
+              <p className="text-[13.5px] leading-relaxed text-foreground/75">“{latest.comment}”</p>
+              <p className="mt-1.5 text-[11.5px] text-muted-foreground">— {latest.reviewer_name || "Client"}</p>
             </div>
           )}
         </>
@@ -629,13 +579,13 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
       {/* Large title */}
       <motion.header {...fadeUp(0)} className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-white/40">{today}</p>
-          <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">Reports</h1>
+          <p className="text-[13px] font-semibold uppercase tracking-normal text-muted-foreground">{today}</p>
+          <h1 className="text-[34px] font-bold leading-tight tracking-normal text-foreground">Reports</h1>
         </div>
-        <button type="button" onClick={() => { haptic("light"); onExport(); }} aria-label="Export CSV"
-          className="mb-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.24)] text-white shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)] transition-transform duration-150 ease-out active:scale-[0.92]">
+        <Button variant="ghost" type="button" onClick={() => { haptic("light"); onExport(); }} aria-label="Export CSV"
+          className="mb-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground shadow-none transition-transform duration-150 ease-out active:scale-[0.92]">
           <Download className="h-4 w-4" strokeWidth={2.4} />
-        </button>
+        </Button>
       </motion.header>
 
       <motion.div {...fadeUp(1)} className="mt-3">
@@ -676,14 +626,14 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
       {a.bestDay && (
         <Reveal className="mt-3">
           <Card className="flex items-center gap-3" >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFD60A]/20 text-[#FFD60A]"><Crown className="h-5 w-5" /></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning/20 text-warning"><Crown className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-white/45">Best day</p>
-              <p className="truncate text-[17px] font-bold text-white">{new Date(`${a.bestDay.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</p>
+              <p className="text-[13px] font-semibold text-muted-foreground">Best day</p>
+              <p className="truncate text-[17px] font-bold text-foreground">{new Date(`${a.bestDay.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</p>
             </div>
             <div className="text-right">
-              <p className="text-[17px] font-bold tabular-nums text-white">{money(a.bestDay.revenue)}</p>
-              <p className="text-[12px] text-white/40">{a.bestDay.appointments} bookings</p>
+              <p className="text-[17px] font-bold tabular-nums text-foreground">{money(a.bestDay.revenue)}</p>
+              <p className="text-[12px] text-muted-foreground">{a.bestDay.appointments} bookings</p>
             </div>
           </Card>
         </Reveal>
@@ -697,7 +647,7 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
       </div>
 
       <SectionHeader title="Services" aside={a.topService ? `${a.topServiceShare}% ${a.topService.name}` : undefined} />
-      <Reveal><ServiceMixCard compact services={a.serviceBreakdown ?? []} className="!rounded-[22px] !border-[0.5px] !border-white/10 !bg-[#1C1C1E]" /></Reveal>
+      <Reveal><ServiceMixCard compact services={a.serviceBreakdown ?? []} className="!rounded-lg !border-[0.5px] !border-border !bg-card" /></Reveal>
 
       {a.stylistPerformance?.length > 0 && (
         <>

@@ -132,9 +132,9 @@ const Reports = () => {
 
   return (
     <SidebarProvider defaultOpen={!isMobile}>
-      <div className="flex h-screen w-full overflow-hidden bg-[#0A0A0C] font-geist">
+      <div className="flex h-[100dvh] w-full overflow-hidden bg-background font-geist">
         <AppSidebar />
-        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0A0A0C] text-white">
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background text-foreground">
           <Suspense fallback={null}>
             {isMobile ? (
               <div className="flex-1 overflow-y-auto overscroll-contain pt-4">
@@ -143,8 +143,8 @@ const Reports = () => {
                   growth={
                     <div className="space-y-3">
                       <RevenuePipelineCard compact currency={moneySymbol()} />
-                      <RevenueGoalCard userId={uid} className="!rounded-[22px] !border-[0.5px] !border-white/10 !bg-[#1C1C1E]" />
-                      <WinBackCard userId={uid} shopName={shopName} bookingLink={profile?.booking_link} limit={4} className="!rounded-[22px] !border-[0.5px] !border-white/10 !bg-[#1C1C1E]" />
+                      <RevenueGoalCard userId={uid} className="!rounded-lg !border-border !bg-card" />
+                      <WinBackCard userId={uid} shopName={shopName} bookingLink={profile?.booking_link} limit={4} className="!rounded-lg !border-border !bg-card" />
                     </div>
                   }
                 />

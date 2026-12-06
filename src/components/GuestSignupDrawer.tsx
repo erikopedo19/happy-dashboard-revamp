@@ -21,7 +21,7 @@ const PERKS = [
 ];
 
 /**
- * Shown to signed-out (guest) visitors: one free trial month, no credit card.
+ * Shown to signed-out (guest) visitors: Free plan with a first-10-minute Pro preview, no credit card.
  * iOS-style spring entrance, dismissal remembered for 3 days.
  */
 export function GuestSignupDrawer() {
@@ -72,7 +72,7 @@ export function GuestSignupDrawer() {
             transition={{ delay: 0.06, type: "spring", stiffness: 240, damping: 24 }}
             className="text-center text-[24px] font-bold tracking-tight text-[#1C1C1E] dark:text-white"
           >
-            Your first month is free
+            Start free with Cutzioo
           </motion.h2>
 
           <motion.div
@@ -83,7 +83,7 @@ export function GuestSignupDrawer() {
           >
             <CreditCard className="h-3.5 w-3.5 text-[#8E8E93] dark:text-white/50" />
             <span className="text-[12.5px] font-medium text-[#8E8E93] dark:text-white/60">
-              No credit card needed
+              10-minute Pro preview · No card
             </span>
           </motion.div>
 
@@ -116,7 +116,7 @@ export function GuestSignupDrawer() {
             }}
             className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-black text-[16px] font-semibold text-white dark:bg-white dark:text-black"
           >
-            Start free month
+            Create free account
           </motion.button>
 
           <button

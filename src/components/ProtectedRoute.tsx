@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { GuestBanner } from '@/components/GuestBanner';
+import { startProTrial } from '@/lib/pro-trial';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -15,6 +16,13 @@ interface ProtectedRouteProps {
  */
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { user, loading } = useAuth();
+  React.useEffect(() => {
+    if (loading) return;
+    let store: Storage | null = null;
+    try { store = window.localStorage; } catch { /* private browsing */ }
+    startProTrial(store, user?.id ?? "anon");
+  }, [user?.id, loading]);
+
   const [isCheckingRole, setIsCheckingRole] = React.useState(true);
   const [hasRole, setHasRole] = React.useState(false);
 

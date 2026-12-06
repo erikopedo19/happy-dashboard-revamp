@@ -64,3 +64,11 @@
 - [ ] Verify Expo on a physical iPhone; blocked by unavailable device runtime.
 ## Open
 - [ ] Help create first ad campaign (user asked 2026-10-16); no ad accounts linked yet, snapshot empty
+
+## Reports and booking link polish
+- [x] Simplify phone Reports into flat surfaces and activity bars; remove decorative summary glow.
+- [x] Simplify booking link controls and remove their glowing buttons.
+- [x] Keep QR reveal only when Show QR code is tapped, with a static scannable preview.
+- [x] Share one first-10-minutes app trial clock across gated Pro pages.
+- [ ] Verify updated phone pages and shared timer; signed-in flow requires an available session.
+- [x] Replace the legacy welcome-month grant with a server-recorded 10-minute trial for new accounts; preserve all existing memberships.

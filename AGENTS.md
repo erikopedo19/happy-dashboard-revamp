@@ -19,3 +19,5 @@ Cancelling a past-due Pro plan ends it immediately and voids its open invoices; 
 - Cancelling Pro stops every live Stripe plan the member has (not only the newest), and gifted Pro cancels server-side via `subscribers.pro_cancelled_at`; this guarantees no charge after cancelling.
 Mobile navigation uses semantic surface tokens and accessible dialog primitives; dock targets stay at least 44px and retain labels when compact to keep phone navigation usable.
 Customer email templates share `_shared/email-design.ts` tokens and a table-based branded layout; inline styles and a public PNG logo keep transactional emails compatible with mail clients.
+New-account Pro trials are recorded once by the authenticated welcome function using existing subscriber dates, with insert-only conflict handling to preserve memberships. Pro gates use that server expiry; guest and legacy Free previews share a browser timestamp, so changing features cannot restart them. Trials never initiate Stripe charges.
+QR previews generate locally with the installed QR library; the existing 3D reveal is user-triggered only so entering the page never launches an overlay.
