@@ -9,9 +9,6 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        flat: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-none",
-        quiet: "border border-border bg-secondary text-secondary-foreground hover:bg-accent shadow-none",
-
         // Candy styles from @devclubnst/ui candy-button
         default:
           "bg-[radial-gradient(120%_80%_at_50%_70%,#ff2d46_0%,#a50e24_100%)] text-white shadow-[inset_0px_1px_4px_0px_rgba(255,255,255,0.4),inset_0px_-2px_4px_0px_rgba(0,0,0,0.15)] ",

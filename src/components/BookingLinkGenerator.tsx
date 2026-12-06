@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { displayBookingUrl, publicBookingUrl } from "@/lib/bookingUrl";
 import { copyText, openExternal, platformShareUrl, shareFile, shareLink as shareSheet, type SharePlatform } from "@/lib/share";
 import { generateShareBanner } from "@/lib/generateShareBanner";
+import { ShareBanner } from "@/components/ShareBanner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -33,20 +34,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePremium } from "@/hooks/use-premium";
+import PulseButton, { type ButtonColor } from "@/components/PulseButton";
+import TypewriterLoop from "@/components/TypewriterLoop";
 import { supabase } from "@/integrations/supabase/client";
 import BookingLinkPreview from "@/components/BookingLinkPreview";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BOOKING_LANGUAGES, isBookingLocale, type BookingLocale } from "@/lib/bookingLocales";
-import { Button } from "@/components/ui/button";
+import { CopyButton as ArcCopyButton } from "@/components/arc/copy-button/copy-button";
 
 const BUTTON_COLORS: { value: string; label: string; tw: string }[] = [
-  { value: "default", label: "Default UI", tw: "bg-secondary/10 border border-border/20" },
-  { value: "pink", label: "Rose", tw: "bg-primary" },
-  { value: "blue", label: "Ocean", tw: "bg-phone-blue" },
-  { value: "orange", label: "Sunset", tw: "bg-warning" },
-  { value: "yellow", label: "Gold", tw: "bg-warning" },
-  { value: "green", label: "Mint", tw: "bg-success" },
-  { value: "purple", label: "Berry", tw: "bg-phone-violet" },
+  { value: "default", label: "Default UI", tw: "bg-white/10 border border-white/20" },
+  { value: "pink", label: "Neon Pink", tw: "bg-[#ff2281]" },
+  { value: "blue", label: "Ocean", tw: "bg-[#0070f3]" },
+  { value: "orange", label: "Sunset", tw: "bg-[#f2994a]" },
+  { value: "yellow", label: "Gold", tw: "bg-[#f2c94c]" },
+  { value: "green", label: "Mint", tw: "bg-[#27ae60]" },
+  { value: "purple", label: "Berry", tw: "bg-[#8e44ad]" },
 ];
 
 const cleanSlug = (raw: string) =>
@@ -330,47 +333,99 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
-      <section className="space-y-4 border-b border-border pb-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-foreground">Your booking link</h2>
-          <span className="text-xs font-medium text-muted-foreground">{profile?.booking_link ? "Live" : "Not saved"}</span>
+      {/* Your link — hero card */}
+      <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#121215] p-5">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-[#FF2D46]/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-10 h-48 w-48 rounded-full bg-[#8F0B1F]/40 blur-3xl" />
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="h-11 w-11 shrink-0 rounded-[14px] bg-gradient-to-br from-[#FF5A6E] to-[#C8102E] shadow-[0_8px_24px_-6px_rgba(255,45,70,0.6),inset_0_1px_0_rgba(255,255,255,0.35)] flex items-center justify-center text-white">
+              <LinkIcon className="h-[18px] w-[18px]" strokeWidth={2.4} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold text-white leading-tight tracking-tight">Booking link</p>
+              <p className="text-[12px] text-white/50 mt-0.5">Share so clients can book online.</p>
+            </div>
+          </div>
+          <span
+            className={cn(
+              "shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-[11px] font-semibold border",
+              profile?.booking_link ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300" : "bg-white/[0.06] border-white/10 text-white/50"
+            )}
+          >
+            <span className={cn("relative h-1.5 w-1.5 rounded-full", profile?.booking_link ? "bg-emerald-400" : "bg-white/40")}>
+              {profile?.booking_link && <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping" />}
+            </span>
+            {profile?.booking_link ? "Live" : "Not saved"}
+          </span>
         </div>
-        <p className="break-all text-xl font-semibold text-foreground">{shareDisplayUrl || "Set your link below"}</p>
-        <div className="grid grid-cols-3 gap-2">
-          <Button variant="quiet" disabled={!bookingUrl} onClick={async () => {
-            if (await copyText(bookingUrl)) { haptic("success"); toast({ title: "Link copied" }); }
-          }}><Copy />Copy</Button>
-          <Button variant="quiet" disabled={!bookingUrl} onClick={shareLink}><Share2 />Share</Button>
-          <Button variant="flat" disabled={!bookingUrl} onClick={openBookingPage}><ExternalLink />Open</Button>
+
+        <ShareBanner displayUrl={shareDisplayUrl} shopName={shopName} className="relative mt-5" />
+
+        <div className="relative grid grid-cols-3 gap-2 mt-3">
+          <div className="arc-copy-scope h-[60px] rounded-[16px] bg-white/[0.06] border border-white/[0.06] flex items-center justify-center transition hover:bg-white/[0.09]">
+            <ArcCopyButton
+              value={bookingUrl || ""}
+              label="Copy"
+              variant="plain"
+              disabled={!bookingUrl}
+              onCopied={() => haptic("success")}
+              className="!min-h-0 !h-10 !w-full !justify-center !rounded-2xl !border-transparent !bg-transparent text-[12px] font-semibold !text-white"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={shareLink}
+            disabled={!bookingUrl}
+            className="h-[60px] rounded-[16px] bg-white/[0.06] border border-white/[0.06] flex flex-col items-center justify-center gap-1 text-[12px] font-semibold text-white hover:bg-white/[0.09] active:scale-[0.97] transition disabled:opacity-40"
+          >
+            <Share2 className="h-4 w-4" />
+            <span>Share</span>
+          </button>
+          <button
+            type="button"
+            onClick={openBookingPage}
+            disabled={!bookingUrl}
+            className="h-[60px] rounded-[16px] bg-gradient-to-b from-[#FF5A6E] via-[#FF2D46] to-[#E0152F] text-white flex flex-col items-center justify-center gap-1 text-[12px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] active:scale-[0.97] transition disabled:opacity-40"
+          >
+            <ExternalLink className="h-4 w-4" />
+            <span>Open</span>
+          </button>
         </div>
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-muted-foreground">More ways to share<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary>
-          <div className="grid grid-cols-4 gap-2 pt-2">
+
+        <div className="relative mt-4">
+          <p className="text-[12px] font-medium text-white/50">Send it straight to</p>
+          <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8">
             {SHARE_TARGETS.map(({ key, label, Icon }) => (
-              <Button key={key} variant="quiet" disabled={!bookingUrl || bannerBusy}
+              <button
+                key={key}
+                type="button"
+                disabled={!bookingUrl}
                 onClick={() => (key === "image" || key === "instagram" ? shareBannerImage() : shareTo(key))}
-                className="h-16 flex-col gap-1 px-1 text-[10px]">
-                <Icon /><span>{label}</span>
-              </Button>
+                className="flex h-[58px] flex-col items-center justify-center gap-1 rounded-[14px] border border-white/[0.06] bg-white/[0.05] text-[11px] font-medium text-white/80 transition-[background-color,transform] duration-150 ease-out hover:bg-white/[0.09] active:scale-[0.97] disabled:opacity-40"
+              >
+                <Icon className="h-4 w-4" strokeWidth={2} />
+                <span>{label}</span>
+              </button>
             ))}
           </div>
-        </details>
-      </section>
+        </div>
+      </div>
 
       {/* Live booking page preview */}
       {isMobile ? (
         <div className={SECTION_CARD}>
-          <Button variant="quiet"
+          <button
             type="button"
             aria-expanded={previewOpen}
             onClick={() => setPreviewOpen((open) => !open)}
-            className="flex w-full items-center justify-between text-left text-[14px] font-semibold text-foreground"
+            className="flex w-full items-center justify-between text-left text-[14px] font-semibold text-white"
           >
             Preview booking page
             <motion.span animate={{ rotate: previewOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-              <ChevronDown className="h-4 w-4 text-foreground/60" />
+              <ChevronDown className="h-4 w-4 text-white/60" />
             </motion.span>
-          </Button>
+          </button>
           <AnimatePresence initial={false}>
             {previewOpen && (
               <motion.div
@@ -394,16 +449,16 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
       <div className={cn(SECTION_CARD, "space-y-3")}>
         <div className="flex items-center justify-between">
           <SectionTitle icon={<LinkIcon className="h-3.5 w-3.5" />} title="Custom name" />
-          <Button variant="quiet"
+          <button
             type="button"
             onClick={resetToSuggested}
-            className="min-h-11 rounded-lg bg-secondary/[0.06] px-2.5 text-[11px] font-semibold text-foreground/60 hover:text-foreground flex items-center gap-1 transition"
+            className="h-7 rounded-full bg-white/[0.06] px-2.5 text-[11px] font-semibold text-white/60 hover:text-white flex items-center gap-1 transition"
           >
             <RefreshCw className="h-3 w-3" /> Reset
-          </Button>
+          </button>
         </div>
-        <div className="flex items-center gap-2 rounded-[16px] bg-background/30 border border-border/[0.08] pl-1.5 pr-1.5 h-12 focus-within:border-primary/60 focus-within:shadow-none transition">
-          <span className="text-[12px] font-medium text-foreground/45 shrink-0 rounded-[10px] bg-secondary/[0.06] px-2 h-8 inline-flex items-center">cutzioo.com/</span>
+        <div className="flex items-center gap-2 rounded-[16px] bg-black/30 border border-white/[0.08] pl-1.5 pr-1.5 h-12 focus-within:border-[#FF2D46]/60 focus-within:shadow-[0_0_0_4px_rgba(255,45,70,0.12)] transition">
+          <span className="text-[12px] font-medium text-white/45 shrink-0 rounded-[10px] bg-white/[0.06] px-2 h-8 inline-flex items-center">cutzioo.com/</span>
           <input
             value={customSlug}
             onChange={(e) => setCustomSlug(e.target.value)}
@@ -414,34 +469,31 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
               }
             }}
             placeholder={suggestedSlug || "your-name"}
-            className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-foreground placeholder:text-foreground/25 outline-none"
+            className="flex-1 bg-transparent text-[14px] font-medium text-white placeholder:text-white/25 outline-none"
           />
-          <Button variant="quiet"
+          <button
             type="button"
             onClick={updateSlug}
             disabled={isGenerating || customSlug.trim().length === 0}
-            className="text-[12px] font-semibold px-3.5 h-11 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/90 disabled:opacity-40 transition"
+            className="text-[12px] font-semibold px-3.5 h-9 rounded-[12px] bg-white text-black hover:bg-white/90 disabled:opacity-40 transition"
           >
             Save
-          </Button>
+          </button>
         </div>
         {suggestedSlug && customSlug !== suggestedSlug && (
-          <p className="text-[11px] text-foreground/40">
+          <p className="text-[11px] text-white/40">
             Suggested from your business:{" "}
-            <Button variant="quiet"
+            <button
               onClick={resetToSuggested}
-              className="text-foreground/70 underline underline-offset-2"
+              className="text-white/70 underline underline-offset-2"
             >
               {suggestedSlug}
-            </Button>
+            </button>
           </p>
         )}
       </div>
 
 
-      <details className="group border-t border-border pt-3">
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold text-foreground">Booking preferences<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary>
-        <div className="space-y-4 pt-3">
       {/* Language */}
       <div className={cn(SECTION_CARD, "space-y-3")}>
         <SectionTitle
@@ -453,24 +505,24 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
           {BOOKING_LANGUAGES.map((l) => {
             const active = bookingLocale === l.value;
             return (
-              <Button variant="quiet"
+              <button
                 key={l.value}
                 type="button"
                 onClick={() => saveLocale(l.value)}
                 className={cn(
                   "h-12 rounded-[16px] border px-3.5 flex items-center gap-2 text-[13px] font-medium transition",
                   active
-                    ? "bg-primary/[0.12] border-primary/50 text-foreground shadow-none"
-                    : "bg-background/25 border-border/[0.06] text-foreground/60 hover:text-foreground hover:border-border/15"
+                    ? "bg-[#FF2D46]/[0.12] border-[#FF2D46]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    : "bg-black/25 border-white/[0.06] text-white/60 hover:text-white hover:border-white/15"
                 )}
               >
                 <span className="truncate">{l.label}</span>
                 {active && (
-                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                    <Check className="h-3 w-3 text-foreground" strokeWidth={3} />
+                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-[#FF2D46]">
+                    <Check className="h-3 w-3 text-white" strokeWidth={3} />
                   </span>
                 )}
-              </Button>
+              </button>
             );
           })}
         </div>
@@ -479,9 +531,9 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
       {/* Theme */}
       <div className={cn(SECTION_CARD, "space-y-4 overflow-hidden")}>
         <div className="flex items-center justify-between">
-          <SectionTitle icon={<Crown className="h-3.5 w-3.5" />} title="Button colour" />
+          <SectionTitle icon={<Crown className="h-3.5 w-3.5" />} title="Premium button theme" />
           {!isPremium && (
-            <span className="text-[11px] flex items-center gap-1 text-primary font-medium">
+            <span className="text-[11px] flex items-center gap-1 text-[#FF2D46] font-medium">
               <Crown className="w-3 h-3" /> Pro
             </span>
           )}
@@ -489,24 +541,48 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
 
         {isPremium && (
           <>
-            <Button variant="flat" className={cn("w-full", BUTTON_COLORS.find((c) => c.value === bookingTheme)?.tw)} disabled>Book now</Button>
+            <div className="max-w-full overflow-hidden">
+              <TypewriterLoop
+                LeadText="Button"
+                morphingText={BUTTON_COLORS.map((c) => c.label)}
+                className="text-2xl md:text-4xl !justify-start max-w-full"
+                interval={3500}
+              />
+            </div>
+
+            {bookingTheme === "default" ? (
+              <button
+                type="button"
+                className="w-full h-12 rounded-full font-semibold text-white flex items-center justify-center"
+                style={{ backgroundColor: brandColor }}
+              >
+                {bookingUrl ? "Book now" : "Preview"}
+              </button>
+            ) : (
+              <PulseButton
+                text={bookingUrl ? "Book now" : "Preview"}
+                color={(BUTTON_COLORS.find((c) => c.value === bookingTheme)?.value as ButtonColor) || "pink"}
+                size="md"
+                className="w-full"
+              />
+            )}
 
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
               {BUTTON_COLORS.map((c) => {
                 const active = bookingTheme === c.value;
                 return (
-                  <Button variant="quiet"
+                  <button
                     key={c.value}
                     type="button"
                     onClick={() => setBookingTheme(c.value)}
                     className={cn(
                       "h-10 rounded-[18px] border-2 transition flex items-center justify-center",
-                      active ? "border-primary" : "border-transparent"
+                      active ? "border-[#FF2D46]" : "border-transparent"
                     )}
                     title={c.label}
                   >
                     <div className={cn("w-6 h-6 rounded-full", c.tw)} />
-                  </Button>
+                  </button>
                 );
               })}
             </div>
@@ -515,17 +591,17 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
 
         {isPremium ? (
           <div className="flex items-center gap-2 px-1">
-            <Label className="text-[11px] font-semibold uppercase tracking-normal text-foreground/40">Brand color</Label>
+            <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">Brand color</Label>
             <input
               type="color"
               value={brandColor}
               onChange={(e) => setBrandColor(e.target.value)}
-              className="w-8 h-8 rounded-full overflow-hidden border border-border/[0.08] bg-transparent cursor-pointer"
+              className="w-8 h-8 rounded-full overflow-hidden border border-white/[0.08] bg-transparent cursor-pointer"
             />
           </div>
         ) : (
-          <p className="px-1 text-[11px] text-foreground/40">
-            Upgrade to Pro for custom button colours.
+          <p className="px-1 text-[11px] text-white/40">
+            Upgrade to Pro to unlock animated premium button themes.
           </p>
         )}
       </div>
@@ -535,25 +611,26 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="relative overflow-hidden rounded-lg border border-border/[0.08] bg-card p-4 space-y-3"
+        className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-[#1A0B0F] via-[#141417] to-[#121215] p-4 space-y-3"
       >
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF2D46]/20 blur-3xl" />
         <div className="relative flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="h-10 w-10 shrink-0 rounded-[14px] bg-primary shadow-none flex items-center justify-center text-foreground">
+            <span className="h-10 w-10 shrink-0 rounded-[14px] bg-gradient-to-br from-[#FF5A6E] to-[#C8102E] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] flex items-center justify-center text-white">
               <Globe className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[15px] font-semibold text-foreground">Need a full website?</p>
-              <p className="text-[12px] text-foreground/45">Request a custom design for your brand.</p>
+              <p className="text-[15px] font-semibold text-white">Need a full website?</p>
+              <p className="text-[12px] text-white/45">Request a custom design for your brand.</p>
             </div>
           </div>
-          <Button variant="quiet"
+          <button
             type="button"
             onClick={requestWebsiteDesign}
-            className="h-9 shrink-0 px-4 rounded-full bg-secondary text-secondary-foreground text-[13px] font-semibold active:scale-[0.98] transition"
+            className="h-9 shrink-0 px-4 rounded-full bg-white text-black text-[13px] font-semibold active:scale-[0.98] transition"
           >
             {showWebsiteInfo ? "Hide" : "Request"}
-          </Button>
+          </button>
         </div>
         <AnimatePresence>
           {showWebsiteInfo && (
@@ -563,11 +640,11 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="relative pt-3 border-t border-border/10">
-                <p className="text-[13px] text-foreground/70">Send your details to</p>
+              <div className="relative pt-3 border-t border-white/10">
+                <p className="text-[13px] text-white/70">Send your details to</p>
                 <a
                   href="mailto:hello@cutzioo.com?subject=Website%20design%20request"
-                  className="mt-1 inline-flex items-center gap-2 text-[14px] font-medium text-primary transition"
+                  className="mt-1 inline-flex items-center gap-2 text-[14px] font-medium text-[#FF2D46] transition"
                 >
                   <Mail className="h-4 w-4" /> hello@cutzioo.com
                 </a>
@@ -577,20 +654,18 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
         </AnimatePresence>
       </motion.div>
 
-        </div>
-      </details>
-
       {/* Save */}
       <div
         className={cn(
           stickySave &&
-            "sticky bottom-0 z-20 -mx-4 border-t border-border/[0.08] bg-background/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
+            "sticky bottom-0 z-20 -mx-4 border-t border-white/[0.08] bg-[#0A0A0C]/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
         )}
       >
-        <Button variant="flat"
+        <motion.button
+          whileTap={{ scale: 0.98 }}
           onClick={updateSlug}
           disabled={isGenerating || customSlug.trim().length === 0}
-          className="w-full h-12 rounded-full bg-primary text-foreground text-[15px] font-semibold text-primary-foreground flex items-center justify-center gap-2 shadow-none disabled:opacity-50"
+          className="w-full h-12 rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_12px_30px_-12px_rgba(255,45,70,0.8),inset_0_1px_0_rgba(255,255,255,0.3)] disabled:opacity-50"
         >
           {isGenerating ? (
             <>
@@ -601,7 +676,7 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
               <Save className="w-4 h-4" strokeWidth={2.5} /> Save
             </>
           )}
-        </Button>
+        </motion.button>
       </div>
     </motion.div>
   );
@@ -619,17 +694,17 @@ const SHARE_TARGETS: { key: SharePlatform | "instagram" | "image"; label: string
 ];
 
 const SECTION_CARD =
-  "rounded-lg bg-card border border-border/[0.07] p-4 shadow-none";
+  "rounded-[24px] bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/[0.07] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 
 function SectionTitle({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle?: string }) {
   return (
     <div className="flex items-start gap-2.5">
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-primary/[0.12] text-primary ring-1 ring-primary/20">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-[#FF2D46]/[0.12] text-[#FF5A6E] ring-1 ring-[#FF2D46]/20">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-[14px] font-semibold text-foreground leading-tight">{title}</p>
-        {subtitle && <p className="text-[11px] text-foreground/45 mt-0.5">{subtitle}</p>}
+        <p className="text-[14px] font-semibold text-white leading-tight">{title}</p>
+        {subtitle && <p className="text-[11px] text-white/45 mt-0.5">{subtitle}</p>}
       </div>
     </div>
   );
@@ -646,40 +721,40 @@ function OptionRow({
 }) {
   return (
     <div className="flex items-center justify-between px-4 h-12">
-      <span className="text-[14px] text-foreground">{label}</span>
+      <span className="text-[14px] text-white">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
 
 function BookingLinkSkeleton() {
-  const bar = "bg-secondary/[0.06] rounded-md animate-pulse";
+  const bar = "bg-white/[0.06] rounded-md animate-pulse";
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 px-1">
-        <div className="h-10 w-10 rounded-2xl bg-secondary/[0.06] animate-pulse" />
+        <div className="h-10 w-10 rounded-2xl bg-white/[0.06] animate-pulse" />
         <div className="space-y-2 flex-1">
           <div className={cn(bar, "h-3 w-24")} />
           <div className={cn(bar, "h-2.5 w-40")} />
         </div>
       </div>
-      <div className="rounded-2xl bg-secondary/[0.04] border border-border/10 p-4 space-y-3">
+      <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
         <div className={cn(bar, "h-2.5 w-16")} />
         <div className={cn(bar, "h-4 w-3/4")} />
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <div className="h-10 rounded-[18px] bg-secondary/[0.05] animate-pulse" />
-          <div className="h-10 rounded-[18px] bg-secondary/[0.05] animate-pulse" />
+          <div className="h-10 rounded-[18px] bg-white/[0.05] animate-pulse" />
+          <div className="h-10 rounded-[18px] bg-white/[0.05] animate-pulse" />
         </div>
       </div>
-      <div className="rounded-2xl bg-secondary/[0.04] border border-border/10 p-4 space-y-3">
+      <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
         <div className={cn(bar, "h-2.5 w-20")} />
-        <div className="h-12 rounded-[18px] bg-secondary/[0.05] animate-pulse" />
+        <div className="h-12 rounded-[18px] bg-white/[0.05] animate-pulse" />
       </div>
-      <div className="rounded-2xl bg-secondary/[0.04] border border-border/10 divide-y divide-white/5 overflow-hidden">
-        <div className="h-12 animate-pulse bg-secondary/[0.02]" />
-        <div className="h-12 animate-pulse bg-secondary/[0.02]" />
+      <div className="rounded-2xl bg-white/[0.04] border border-white/10 divide-y divide-white/5 overflow-hidden">
+        <div className="h-12 animate-pulse bg-white/[0.02]" />
+        <div className="h-12 animate-pulse bg-white/[0.02]" />
       </div>
-      <div className="h-12 rounded-2xl bg-secondary/[0.06] animate-pulse" />
+      <div className="h-12 rounded-2xl bg-white/[0.06] animate-pulse" />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { welcomeTrial } from "./trial.ts";
 import { emailLayout, emailHeading, emailButton, emailTheme } from "../_shared/email-design.ts";
 /* eslint-disable */
 declare const Deno: { env: { get(key: string): string | undefined } };
@@ -23,16 +22,16 @@ function esc(s: string) {
 }
 
 function buildHtml(name: string, trialEnds: string) {
-  return emailLayout(`${emailHeading('Welcome to Cutzioo.')}
+  return emailLayout(`${emailHeading('Your free month is ready.')}
     <p style="margin:0 0 16px;color:${emailTheme.muted};">Hi ${esc(name || 'there')},</p>
-    <p style="margin:0 0 20px;color:${emailTheme.muted};">Start with the Free plan. New accounts can explore Pro during their first 10 minutes in the app. No card is needed and the preview never starts a paid subscription.</p>
+    <p style="margin:0 0 20px;color:${emailTheme.muted};">Welcome to Cutzioo. Our team has activated a complimentary month of Premium on your account. No credit card or commitment required.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:24px;">
-      <tr><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};color:${emailTheme.muted};">Plan</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-weight:600;">Free · Pro preview for 10 minutes</td></tr>
-      <tr><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};color:${emailTheme.muted};">Pro preview ends</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-weight:600;">${esc(trialEnds)}</td></tr>
+      <tr><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};color:${emailTheme.muted};">Plan</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-weight:600;">Premium · Free for 30 days</td></tr>
+      <tr><td style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};color:${emailTheme.muted};">Trial ends</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${emailTheme.border};font-weight:600;">${esc(trialEnds)}</td></tr>
     </table>
     ${emailButton('Open your dashboard', `${APP_URL}/admin`)}
     <p style="margin:24px 0 0;font-size:12px;color:${emailTheme.muted};">Questions? Just reply to this email. A human on our team will get back to you.</p>
-  `, 'Welcome to Cutzioo. Explore Pro during your first 10 minutes.');
+  `, 'Your complimentary month of Cutzioo Premium is active.');
 }
 
 serve(async (req: Request) => {
@@ -85,17 +84,21 @@ serve(async (req: Request) => {
       });
     }
 
-    const now = Date.now();
-    // Fail closed on read errors. Never overwrite an existing paid/gifted/ended plan.
-    const { data: existing, error: membershipError } = await admin.from("subscribers")
-      .select("id").or(`user_id.eq.${user.id},email.eq.${email}`);
-    if (membershipError) throw membershipError;
-    const trial = welcomeTrial(existing ?? [], user.id, email, now);
-    if (trial) {
-      const { error: grantError } = await admin.from("subscribers").upsert(trial, { onConflict: "email", ignoreDuplicates: true });
-      if (grantError) throw grantError;
-    }
-    const trialEnd = new Date(trial?.subscription_end ?? now);
+    const trialEnd = new Date();
+    trialEnd.setDate(trialEnd.getDate() + 30);
+
+    // Grant premium trial via subscribers table (upsert)
+    await admin.from("subscribers").upsert(
+      {
+        user_id: user.id,
+        email,
+        subscribed: true,
+        subscription_tier: "premium_trial",
+        subscription_end: trialEnd.toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "email" }
+    );
 
     // Send email via Brevo
     if (!LOVABLE_API_KEY || !BREVO_API_KEY) {
@@ -103,7 +106,7 @@ serve(async (req: Request) => {
     } else {
       const html = buildHtml(
         (prof?.full_name || (user.user_metadata as any)?.full_name || "").split(" ")[0] || "there",
-        trial ? trialEnd.toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " UTC" : "No new trial — your current plan is unchanged"
+        trialEnd.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
       );
       const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
         method: "POST",
@@ -115,7 +118,7 @@ serve(async (req: Request) => {
         body: JSON.stringify({
           sender: { name: SENDER_NAME, email: SENDER_EMAIL },
           to: [{ email }],
-          subject: "Welcome to Cutzioo",
+          subject: "🎁 Your free month of Cutzioo Premium is active",
           htmlContent: html,
         }),
       });

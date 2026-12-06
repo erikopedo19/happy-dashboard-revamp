@@ -65,6 +65,7 @@ export function MetricHero({ series, prevSeries, totals, prevTotals, loading, co
 
   return (
     <div className={cn("relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#121215]", isCompact ? "p-4" : "p-6 md:p-8")}>
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${ACCENT}40, transparent 70%)` }} />
       <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <MetricTabs value={metric} onChange={setMetric} id={isCompact ? "m" : "d"} />

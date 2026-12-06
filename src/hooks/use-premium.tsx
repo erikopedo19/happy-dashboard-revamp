@@ -69,18 +69,6 @@ export function usePremium(): PremiumState {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  useEffect(() => {
-    if (tier !== "premium_trial" || !endDate || !isPremium) return;
-    const end = Date.parse(endDate);
-    if (!Number.isFinite(end)) return;
-    const expire = () => {
-      if (Date.now() >= end) setIsPremium(false);
-    };
-    expire();
-    const timer = window.setInterval(expire, 1000);
-    return () => window.clearInterval(timer);
-  }, [tier, endDate, isPremium]);
-
   return { loading, isPremium, error, tier, endDate, refresh: load };
 }
 
