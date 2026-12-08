@@ -161,32 +161,13 @@ export function LoginForm() {
   const isSignup = mode === "signup";
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#050507] text-white">
-      {/* Dark app-gradient backdrop */}
+    <div className="auth-scene relative h-[100dvh] w-full overflow-y-auto overflow-x-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1, x: [0, 40, -20, 0], y: [0, 30, 10, 0] }}
-          transition={{ opacity: { duration: 1.2 }, scale: { duration: 1.2 }, x: { duration: 18, repeat: Infinity, ease: "easeInOut" }, y: { duration: 18, repeat: Infinity, ease: "easeInOut" } }}
-          className="absolute -top-[18%] left-[calc(50%-30vh)] h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(255,45,70,0.55)_0%,rgba(255,45,70,0)_70%)] blur-3xl"
-        />
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, x: [0, -30, 20, 0], y: [0, -20, 30, 0] }}
-          transition={{ opacity: { duration: 1.4, delay: 0.2 }, x: { duration: 22, repeat: Infinity, ease: "easeInOut" }, y: { duration: 22, repeat: Infinity, ease: "easeInOut" } }}
-          className="absolute top-[30%] -left-[20%] h-[50vh] w-[50vh] rounded-full bg-[radial-gradient(circle,rgba(143,11,31,0.6)_0%,rgba(143,11,31,0)_70%)] blur-3xl"
-        />
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, x: [0, 25, -15, 0], y: [0, 20, -25, 0] }}
-          transition={{ opacity: { duration: 1.4, delay: 0.35 }, x: { duration: 26, repeat: Infinity, ease: "easeInOut" }, y: { duration: 26, repeat: Infinity, ease: "easeInOut" } }}
-          className="absolute top-[45%] -right-[25%] h-[55vh] w-[55vh] rounded-full bg-[radial-gradient(circle,rgba(255,90,110,0.35)_0%,rgba(255,90,110,0)_70%)] blur-3xl"
-        />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_30%,black,transparent)]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#050507] via-[#050507]/85 to-transparent" />
+        <img src="/landing/shop-interior.jpg" alt="" className="auth-scene-photo h-full w-full object-cover" fetchPriority="high" />
+        <div className="auth-scene-overlay absolute inset-0" />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[460px] flex-col px-6 pb-8 pt-10">
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[460px] flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
         <button
           onClick={() => (showEmail ? setShowEmail(false) : navigate("/"))}
           className="mb-6 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 backdrop-blur-xl transition active:scale-95"
@@ -208,7 +189,7 @@ export function LoginForm() {
             >
               <div className="flex flex-1 flex-col items-center justify-center text-center">
                 <div className="relative mb-8">
-                <div aria-hidden className="absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,45,70,0.45),transparent_70%)] blur-xl" />
+
                 <img
                   src={checkLogo}
                   alt="Cutzioo"
@@ -216,7 +197,7 @@ export function LoginForm() {
                     const img = e.currentTarget;
                     if (!img.src.endsWith("/icons/icon-180x180.png")) img.src = "/icons/icon-180x180.png";
                   }}
-                  className="relative h-20 w-20 rounded-[22px] object-contain ring-1 ring-white/10 drop-shadow-[0_10px_30px_rgba(255,45,70,0.35)]"
+                  className="relative h-20 w-20 rounded-[22px] object-contain ring-1 ring-white/10"
                 />
                 </div>
                 <h1 className="text-[54px] font-extrabold leading-[0.95] tracking-tight">

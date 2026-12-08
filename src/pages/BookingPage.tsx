@@ -305,7 +305,7 @@ const BookingPage = () => {
 
   return (
     <SidebarProvider defaultOpen={!isMobile}>
-      <div className="h-screen flex w-full bg-[#0A0A0C] font-geist relative overflow-hidden">
+      <div className="booking-controls-flat h-screen flex w-full bg-[#0A0A0C] font-geist relative overflow-hidden">
         <AppSidebar />
 
         <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">

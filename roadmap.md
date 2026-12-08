@@ -1,5 +1,7 @@
 # Current work
 
+- [x] Restore tap-only QR access directly in Booking Link, remove booking button glow, and refresh the login background; phone/desktop login and isolated QR open/reveal/close checked. Signed-in booking-page verification remains unavailable without an external Supabase session.
+
 - [x] Refresh account, booking, membership, review, marketing and owner emails with the Cutzioo PNG logo and a shared minimal design; deployed 13 functions, checked 29 sample variants at 320/430/800px (87 checks), and passed 48 existing rule tests. Actual inbox rendering remains unverified; no customer emails were sent during design testing.
 
 - [x] Polish phone navigation with a compact icon launcher, readable dock labels and reduced-motion-aware feedback; verified menu/navigation in isolated UI fixtures at 320, 375 and 430px in both themes.

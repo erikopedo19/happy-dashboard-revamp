@@ -1,4 +1,17 @@
 /* Apple SF Pro system font stack — applied globally */
+.auth-scene {
+  --auth-ink: 240 17% 3%;
+  --auth-paper: 0 0% 100%;
+  --auth-scene-overlay: linear-gradient(180deg, hsl(var(--auth-ink) / 0.15) 0%, hsl(var(--auth-ink) / 0.48) 38%, hsl(var(--auth-ink) / 0.96) 78%, hsl(var(--auth-ink)) 100%);
+  background: hsl(var(--auth-ink));
+  color: hsl(var(--auth-paper));
+  letter-spacing: 0;
+}
+.auth-scene-overlay { background: var(--auth-scene-overlay); }
+.auth-scene-photo { object-position: 50% 38%; }
+.booking-controls-flat button:not(:focus-visible),
+.booking-controls-flat button:not(:focus-visible) > span { box-shadow: none !important; }
+
 :root {
   --font-cal: 'Cal Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
   --font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'SF Pro', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;

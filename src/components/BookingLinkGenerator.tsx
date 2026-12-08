@@ -6,6 +6,8 @@ import { haptic } from "@/lib/haptics";
 import { displayBookingUrl, publicBookingUrl } from "@/lib/bookingUrl";
 import { copyText, openExternal, platformShareUrl, shareFile, shareLink as shareSheet, type SharePlatform } from "@/lib/share";
 import { generateShareBanner } from "@/lib/generateShareBanner";
+import { BookingQR } from "@/components/BookingQR";
+import { Button } from "@/components/ui/button";
 import { ShareBanner } from "@/components/ShareBanner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Label } from "@/components/ui/label";
@@ -412,6 +414,15 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
         </div>
       </div>
 
+      {/* QR is available alongside the link, and opens only on tap. */}
+      {isPremium && (
+        <BookingQR
+          url={profile?.booking_link ? publicBookingUrl(profile.booking_link) : ""}
+          businessName={shopName}
+          isPremium={isPremium}
+        />
+      )}
+
       {/* Live booking page preview */}
       {isMobile ? (
         <div className={SECTION_CARD}>
@@ -661,11 +672,11 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
             "sticky bottom-0 z-20 -mx-4 border-t border-white/[0.08] bg-[#0A0A0C]/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
         )}
       >
-        <motion.button
-          whileTap={{ scale: 0.98 }}
+        <Button
+          variant="ghost"
           onClick={updateSlug}
           disabled={isGenerating || customSlug.trim().length === 0}
-          className="w-full h-12 rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_12px_30px_-12px_rgba(255,45,70,0.8),inset_0_1px_0_rgba(255,255,255,0.3)] disabled:opacity-50"
+          className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90 shadow-none text-[15px]"
         >
           {isGenerating ? (
             <>
@@ -676,7 +687,7 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
               <Save className="w-4 h-4" strokeWidth={2.5} /> Save
             </>
           )}
-        </motion.button>
+        </Button>
       </div>
     </motion.div>
   );

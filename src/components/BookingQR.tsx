@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { generateBookingFlyer } from "@/lib/generateBookingFlyer";
 import { shareFile, shareLink } from "@/lib/share";
 import BookingQR3D from "@/lib/booking-qr-3d";
+import { Button } from "@/components/ui/button";
 
 interface BookingQRProps {
   url: string;
@@ -93,12 +94,6 @@ export function BookingQR({ url, businessName, isPremium }: BookingQRProps) {
     return () => { cancelled = true; };
   }, [url, isPremium, qrApiUrl]);
 
-  // Full-screen reveal plays each time the QR tab is opened.
-  useEffect(() => {
-    if (isPremium && url) showQr();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPremium, url]);
-
   if (!isPremium) {
     return (
       <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 text-center">
@@ -130,35 +125,37 @@ export function BookingQR({ url, businessName, isPremium }: BookingQRProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 text-center space-y-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+    <div className="border-t border-border py-5 text-center space-y-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         Book with
       </p>
-      <h3 className="text-xl font-semibold text-white -mt-2">{displayName}</h3>
+      <h3 className="text-xl font-semibold text-foreground -mt-2">{displayName}</h3>
 
-      <button
+      <Button
+        variant="ghost"
         type="button"
         onClick={showQr}
         disabled={!url}
-        className="mx-auto flex h-14 w-full max-w-[16rem] items-center justify-center gap-2.5 rounded-2xl bg-white text-[15px] font-semibold text-[#1C1C1E] transition active:scale-[0.98] disabled:opacity-40"
+        className="mx-auto h-14 w-full max-w-[16rem] gap-2.5 rounded-xl bg-foreground text-background hover:bg-foreground/90 hover:text-background shadow-none text-[15px]"
       >
         <QrCode className="h-5 w-5" />
         {url ? "Show QR code" : "Save a slug first"}
-      </button>
+      </Button>
 
       <div className="flex items-center justify-center gap-3">
-        <button
+        <Button
+          variant="ghost"
           onClick={handleShare}
           disabled={!qrBlob}
-          className="h-11 px-4 rounded-xl bg-rose-500 text-white text-[13px] font-medium inline-flex items-center gap-2 disabled:opacity-40 active:scale-[0.98] transition"
+          className="h-11 px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground shadow-none text-[13px]"
         >
           <Share2 className="h-4 w-4" /> Share flyer
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center justify-center gap-2 pt-1">
         <img src="/cutzioo-logo.webp" alt="Cutzioo" className="h-5 w-5 rounded-md" />
-        <span className="text-xs text-white/30">Powered by cutzioo.com</span>
+        <span className="text-xs text-muted-foreground">Powered by cutzioo.com</span>
       </div>
     </div>
   );
