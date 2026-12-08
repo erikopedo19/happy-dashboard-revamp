@@ -1798,9 +1798,12 @@ export const LiquidGlassAgenda = ({
                         {!isCancelled && (
                           <span
                             role="button"
-                            aria-label="Drag to move"
+                            aria-label={isMobile ? "Appointment options" : "Drag to move"}
                             onPointerDown={(e) => startDrag(e, apt)}
-                            onClick={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isMobile) { haptic("light"); openAppointmentInfo(apt, e.clientX, e.clientY); }
+                            }}
                             className={cn(
                               "absolute right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full cursor-grab active:cursor-grabbing",
                               isMobile ? "top-2 text-gray-400 dark:text-white/45" : "top-1/2 -translate-y-1/2 bg-black/5 text-gray-500 dark:bg-white/[0.08] dark:text-gray-300"
@@ -2042,13 +2045,8 @@ export const LiquidGlassAgenda = ({
                     <div
                       className={cn(
                         "absolute left-[60px] right-0 top-0 bottom-3 flex items-center justify-center gap-2 rounded-2xl border select-none",
-                        isDark ? "border-white/[0.05] text-white/30" : "border-black/[0.05] text-gray-400"
+                        isDark ? "border-transparent bg-white/[0.03] text-white/30" : "border-transparent bg-black/[0.03] text-gray-400"
                       )}
-                      style={{
-                        backgroundImage: isDark
-                          ? "repeating-linear-gradient(135deg, transparent, transparent 7px, rgba(255,255,255,0.035) 7px, rgba(255,255,255,0.035) 8px)"
-                          : "repeating-linear-gradient(135deg, transparent, transparent 7px, rgba(0,0,0,0.04) 7px, rgba(0,0,0,0.04) 8px)",
-                      }}
                     >
                       <Moon className="h-3.5 w-3.5" />
                       <span className="text-[12px] font-medium">
@@ -2073,14 +2071,14 @@ export const LiquidGlassAgenda = ({
                         onPointerLeave={cancelBlockLongPress}
                         disabled={isPastSlot}
                         className={cn(
-                          "group/slot relative w-full h-full rounded-2xl border border-dashed flex items-center justify-start gap-2 pl-5 pr-3 transition-all select-none overflow-hidden",
+                          "group/slot relative w-full h-full rounded-2xl border flex items-center justify-start gap-2 pl-5 pr-3 transition-colors duration-200 select-none overflow-hidden",
                           isPastSlot
-                            ? "border-gray-200 dark:border-white/5 bg-transparent text-gray-300 dark:text-white/20 cursor-not-allowed"
+                            ? "border-transparent bg-black/[0.02] dark:bg-white/[0.02] text-gray-300 dark:text-white/20 cursor-not-allowed"
                             : pressingSlot === hour
                             ? "border-black/30 dark:border-white/40 bg-black/[0.05] dark:bg-white/10 text-gray-800 dark:text-white ring-2 ring-black/10 dark:ring-white/25"
                             : isDark
-                            ? "border-white/[0.1] bg-white/[0.025] hover:bg-white/[0.06] hover:border-white/20 text-white/55 active:scale-[0.98]"
-                            : "border-gray-300/70 bg-gray-50/60 hover:bg-[#FF2D46]/[0.04] hover:border-[#FF2D46]/30 text-gray-500 active:scale-[0.98]"
+                            ? "border-white/[0.06] bg-white/[0.04] hover:bg-white/[0.07] text-white/55 active:scale-[0.98]"
+                            : "border-black/[0.05] bg-white/70 hover:bg-[#FF2D46]/[0.04] text-gray-500 active:scale-[0.98]"
                         )}
                       >
                         <span
@@ -2133,23 +2131,16 @@ export const LiquidGlassAgenda = ({
                           }
                         }}
                         className={cn(
-                          "w-full h-full rounded-2xl border border-dashed flex items-center justify-center gap-2 transition-all",
-                          isPastSlot ? "cursor-not-allowed" : "hover:scale-[1.02]",
+                          "w-full h-full rounded-2xl border flex items-center justify-center gap-2 transition-colors duration-200",
+                          isPastSlot ? "cursor-not-allowed" : "active:scale-[0.98]",
                           selectedDayIsOff
                             ? (isDark
-                                ? "border-white/10 text-white/40 hover:border-white/20 hover:text-white/60"
-                                : "border-gray-300/60 text-gray-500 hover:border-gray-400 hover:text-gray-600")
+                                ? "border-transparent bg-white/[0.04] text-white/40 hover:text-white/60"
+                                : "border-transparent bg-black/[0.04] text-gray-500 hover:text-gray-600")
                             : (isDark
-                                ? "border-[#FF2D46]/25 text-[#FF2D46]/60 hover:border-[#FF2D46]/40 hover:text-[#FF2D46]/80"
-                                : "border-[#FF2D46]/30 text-[#FF2D46]/70 hover:border-[#FF2D46]/50 hover:text-[#FF2D46]")
+                                ? "border-[#FF2D46]/15 bg-[#FF2D46]/[0.08] text-[#FF2D46]/70 hover:text-[#FF2D46]/90"
+                                : "border-[#FF2D46]/15 bg-[#FF2D46]/[0.06] text-[#FF2D46]/80 hover:text-[#FF2D46]")
                         )}
-                        style={{
-                          backgroundImage: selectedDayIsOff
-                            ? (isDark
-                                ? "repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,0.04) 8px, rgba(255,255,255,0.04) 16px)"
-                                : "repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(0,0,0,0.03) 8px, rgba(0,0,0,0.03) 16px)")
-                            : "repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,45,70,0.10) 8px, rgba(255,45,70,0.10) 16px)",
-                        }}
                       >
                         {selectedDayIsOff ? (
                           <>
@@ -2201,8 +2192,8 @@ export const LiquidGlassAgenda = ({
               isDark ? "bg-[#111] border-white/10" : "bg-white border-gray-200"
             )}
             style={{
-              left: Math.min(contextMenu.x, window.innerWidth - 340),
-              top: Math.min(contextMenu.y, window.innerHeight - 500),
+              left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 328)),
+              top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 500)),
             }}
           >
             <div
