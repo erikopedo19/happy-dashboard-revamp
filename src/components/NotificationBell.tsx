@@ -132,7 +132,7 @@ export function NotificationBell({ floating = false }: { floating?: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="relative w-11 h-11 rounded-full bg-white/90 dark:bg-white/10 backdrop-blur border border-black/5 dark:border-white/10 shadow-lg flex items-center justify-center hover:scale-105 transition"
+          className="relative w-11 h-11 rounded-full bg-white/90 dark:bg-white/10 backdrop-blur border border-black/5 dark:border-white/10 shadow-none flex items-center justify-center transition"
           aria-label="Notifications"
           onClick={() => void ensureNotificationPermission()}
         >

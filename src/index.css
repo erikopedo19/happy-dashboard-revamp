@@ -17,7 +17,7 @@
   --font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'SF Pro', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
   --phone-blue: 211 100% 58%;
   --phone-violet: 285 68% 64%;
-  --phone-surface-shadow: 0 8px 28px hsl(0 0% 0% / 0.16), inset 0 1px 0 hsl(0 0% 100% / 0.08);
+  --phone-surface-shadow: none;
 }
 
 .phone-dock {
@@ -27,9 +27,7 @@ html.is-native .phone-dock {
   padding-bottom: max(20px, var(--sab, env(safe-area-inset-bottom, 0px)));
 }
 .phone-dock-surface {
-  background: hsl(var(--card) / 0.92);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: hsl(var(--card));
   box-shadow: var(--phone-surface-shadow);
 }
 .phone-launcher {

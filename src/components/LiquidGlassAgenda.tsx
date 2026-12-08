@@ -1130,9 +1130,7 @@ export const LiquidGlassAgenda = ({
                   className="h-8 px-3 inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white hover:bg-gray-200 dark:hover:bg-white/20 transition-colors active:scale-95"
                 >
                   <MoreHorizontal className="w-3.5 h-3.5" />
-                  <span className="animate-gradient-x bg-[linear-gradient(90deg,#3B82F6,#F59E0B,#FF2D46,#EC4899,#3B82F6)] bg-[length:220%_100%] bg-clip-text text-transparent">
-                    More
-                  </span>
+                  <span>More</span>
                 </button>
 
               </DropdownMenuTrigger>
@@ -1272,7 +1270,7 @@ export const LiquidGlassAgenda = ({
                     <motion.span
                       layoutId="agenda-day-pill"
                       transition={{ type: "spring", stiffness: 480, damping: 38, mass: 0.7 }}
-                      className="absolute inset-0 rounded-[18px] border bg-white dark:bg-[#1C1C1E] border-black/5 dark:border-white/10 shadow-[0_6px_18px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                      className="absolute inset-0 rounded-[18px] border bg-white dark:bg-[#1C1C1E] border-black/5 dark:border-white/10 shadow-none"
                     />
                   )}
                   {isMobile ? (
@@ -1375,7 +1373,7 @@ export const LiquidGlassAgenda = ({
       </div>
 
       {/* Scrollable Timeline */}
-      <div ref={scrollRef} className="flex-1 overflow-auto px-4 pb-24">
+      <div ref={scrollRef} className="flex-1 overflow-auto px-4 pb-32">
         {viewMode === 'week' ? (
           <div className="space-y-3 pt-4">
             {weekSummary.map(({ day, appointments: items, revenue }) => (
@@ -1838,8 +1836,8 @@ export const LiquidGlassAgenda = ({
                                   : "border-gray-300/80 border-dashed opacity-60 shadow-none")
                               : isMobile
                                 ? (isDark
-                                    ? "border-white/[0.07] shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
-                                    : "border-black/[0.05] shadow-[0_4px_16px_rgba(0,0,0,0.06)]")
+                                    ? "border-white/[0.07] shadow-none"
+                                    : "border-black/[0.05] shadow-none")
                                 : (isDark
                                     ? "border-white/10 shadow-lg shadow-black/20"
                                     : "border-gray-200/60 shadow-sm")
