@@ -1856,7 +1856,7 @@ export const LiquidGlassAgenda = ({
                             WebkitBackdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                           }}
                         >
-                          {!isCancelled && (
+                          {!isCancelled && !isMobile && (
                             <span
                               aria-hidden
                               className="absolute left-1.5 top-2 bottom-2 z-10 w-[4px] rounded-full"
