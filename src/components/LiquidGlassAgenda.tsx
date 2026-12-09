@@ -378,11 +378,11 @@ export const LiquidGlassAgenda = ({
       const current = dragRef.current;
       cleanup();
       if (!current) return;
-      // A tap on the grip (no real travel) opens the booking sheet instead
-      // of performing a no-op drop.
+      // Only pointerup decides between opening one panel and performing a drop.
+      // The subsequent click must not open another panel (including after a drag).
       if (Math.hypot(current.dx, current.dy) < 8) {
-        haptic("medium");
-        setSlotSheetAppointment(apt);
+        if (isMobile) openAppointmentInfo(apt, ev.clientX, ev.clientY);
+        else setSlotSheetAppointment(apt);
         return;
       }
       void performDrop(current, findDropTarget(ev.clientX, ev.clientY));
@@ -1802,7 +1802,6 @@ export const LiquidGlassAgenda = ({
                             onPointerDown={(e) => startDrag(e, apt)}
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (isMobile) { haptic("light"); openAppointmentInfo(apt, e.clientX, e.clientY); }
                             }}
                             className={cn(
                               "absolute right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full cursor-grab active:cursor-grabbing",
