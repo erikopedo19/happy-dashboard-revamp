@@ -203,7 +203,7 @@ export function EventsPanel({ embedded = false }: { embedded?: boolean }) {
                 <div className="flex flex-col sm:flex-row gap-2 pb-6">
                   {selected.map_url && (
                     <Button
-                      className="rounded-full h-12 flex-1 bg-rose-500 hover:bg-rose-600 text-white"
+                      className="rounded-full h-12 flex-1 bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white"
                       onClick={() => window.open(selected.map_url!, "_blank", "noopener,noreferrer")}
                     >
                       <Navigation className="w-4 h-4 mr-2" /> Get directions

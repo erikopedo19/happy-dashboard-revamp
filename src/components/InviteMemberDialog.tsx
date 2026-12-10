@@ -216,7 +216,7 @@ export function InviteMemberDialog({ open, onOpenChange, inline = false, onInvit
           type="button"
           onClick={handleInvite}
           disabled={!canSend}
-          className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[18px] bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-[16px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-transform active:scale-[0.98] disabled:opacity-40"
+          className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[18px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[16px] font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
           {savedToken ? "Retry email" : "Send invitation"}

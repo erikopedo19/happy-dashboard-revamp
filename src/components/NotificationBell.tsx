@@ -197,7 +197,7 @@ export function NotificationBell({ floating = false }: { floating?: boolean }) {
                         <Link
                           to={`/waitlist/claim/${offer.claim_token}`}
                           onClick={() => haptic("medium")}
-                          className="mt-2 inline-flex h-9 items-center rounded-full bg-rose-500 px-3 text-[12px] font-semibold text-white active:scale-95"
+                          className="mt-2 inline-flex h-9 items-center rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 px-3 text-[12px] font-semibold text-white active:scale-95"
                         >
                           Claim it
                         </Link>

@@ -313,7 +313,7 @@ export default function Aggelies() {
                 {active && (
                   <motion.span
                     layoutId="aggelies-tab"
-                    className="absolute inset-0 rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.35)]"
+                    className="absolute inset-0 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
                     transition={spring}
                   />
                 )}
@@ -652,7 +652,7 @@ function ListingCard({
             href={listing.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] text-[13.5px] font-semibold text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.35)] transition active:scale-[0.97]"
+            className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[13.5px] font-semibold text-white transition active:scale-[0.97]"
           >
             <ExternalLink className="h-4 w-4" /> Contact on {listing.source_name || "source"}
           </a>
@@ -665,7 +665,7 @@ function ListingCard({
             "flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full text-[13.5px] font-semibold transition active:scale-[0.97]",
             applied
               ? "bg-emerald-500/15 text-emerald-400"
-              : "bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.35)]"
+              : "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
           )}
         >
           {applied ? (
@@ -836,7 +836,7 @@ function ApplySheet({
                 <Button
                   onClick={submit}
                   disabled={sending}
-                  className="h-12 w-full rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] text-[15px] font-bold text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.35)]"
+                  className="h-12 w-full rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[15px] font-bold text-white"
                 >
                   {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="mr-2 h-4 w-4" /> Send application</>}
                 </Button>

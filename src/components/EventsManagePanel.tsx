@@ -99,7 +99,7 @@ export function EventsManagePanel() {
           <Switch checked={form.published} onCheckedChange={(v) => set("published", v)} />
         </div>
         <div className="flex gap-2">
-          <Button onClick={save} disabled={saving} className="rounded-full h-11 flex-1 bg-rose-500 hover:bg-rose-600 text-white">
+          <Button onClick={save} disabled={saving} className="rounded-full h-11 flex-1 bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-2" />{editingId ? "Save changes" : "Create event"}</>}
           </Button>
           {editingId && (

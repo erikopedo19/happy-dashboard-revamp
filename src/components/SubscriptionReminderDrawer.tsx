@@ -203,7 +203,7 @@ export function SubscriptionReminderDrawer({ forceOpen }: SubscriptionReminderDr
             <button
               type="button"
               onClick={handleManage}
-              className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF2D46] text-[16px] font-semibold text-white transition active:scale-[0.98] active:bg-[#E0152F]"
+              className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[16px] font-semibold text-white transition active:scale-[0.98] active:bg-[#3a3a3c]"
             >
               {isExpired ? "Renew Cutzioo Pro" : "Keep Pro: Renew"}
             </button>

@@ -881,7 +881,7 @@ function StylistsEditor({
           type="button"
           onClick={add}
           disabled={!name.trim()}
-          className="w-full h-11 rounded-xl bg-rose-500 text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 active:scale-[0.98] transition"
+          className="w-full h-11 rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 active:scale-[0.98] transition"
         >
           <Plus className="h-4 w-4" /> Add stylist
         </button>

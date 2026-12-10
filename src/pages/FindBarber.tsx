@@ -544,7 +544,7 @@ const FindBarber = () => {
                   <motion.span
                     layoutId="fb-filter-active"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 -z-10 rounded-[22px] bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.4),inset_0_-2px_6px_rgba(0,0,0,0.15)]"
+                    className="absolute inset-0 -z-10 rounded-[22px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
                   >
                     <motion.span
                       aria-hidden
@@ -1324,7 +1324,7 @@ function FullScreenMap({
                     Reset
                   </Button>
                   <Button
-                    className="h-12 flex-1 rounded-full bg-[#FF2D46] text-white hover:bg-[#E0152F]"
+                    className="h-12 flex-1 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c]"
                     onPress={() => setFiltersOpen(false)}
                   >
                     Show results

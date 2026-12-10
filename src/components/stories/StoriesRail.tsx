@@ -181,7 +181,7 @@ export function StoriesRail() {
             </div>
             <button
               onClick={dismissExplainer}
-              className="mt-3 w-full h-10 rounded-[14px] bg-rose-500 text-white text-sm font-semibold active:scale-[0.98] transition"
+              className="mt-3 w-full h-10 rounded-[14px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-sm font-semibold active:scale-[0.98] transition"
             >
               I understand
             </button>

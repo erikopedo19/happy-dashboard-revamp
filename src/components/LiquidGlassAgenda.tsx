@@ -1465,7 +1465,7 @@ export const LiquidGlassAgenda = ({
                   className={cn(
                     "w-24 h-24 rounded-[2rem] flex items-center justify-center mb-6",
                     "bg-black/[0.04] dark:bg-white/[0.07]",
-                    "border border-black/[0.06] dark:border-white/10 shadow-[0_12px_30px_rgba(0,0,0,0.08)]",
+                    "border border-black/[0.06] dark:border-white/10",
                     "backdrop-blur-xl"
                   )}
                 >
@@ -1549,7 +1549,7 @@ export const LiquidGlassAgenda = ({
                   className={cn(
                     "w-24 h-24 rounded-[2rem] flex items-center justify-center mb-6",
                     "bg-gradient-to-tr from-blue-500/10 to-indigo-500/5 dark:from-[#007AFF]/15 dark:to-[#5856D6]/5",
-                    "border border-blue-500/10 dark:border-[#007AFF]/10 shadow-[0_12px_30px_rgba(0,122,255,0.08)]",
+                    "border border-blue-500/10 dark:border-[#007AFF]/10",
                     "backdrop-blur-xl"
                   )}
                 >
@@ -1611,8 +1611,7 @@ export const LiquidGlassAgenda = ({
                       }}
                     className={cn(
                       "mt-7 flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold transition-all",
-                      "bg-[#007AFF] text-white hover:bg-[#0062CC]",
-                      "shadow-[0_8px_24px_rgba(0,122,255,0.25)]"
+                      "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c]"
                     )}
                   >
                     <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -1642,12 +1641,12 @@ export const LiquidGlassAgenda = ({
                   style={{ top }}
                 >
                   <span className="w-12 shrink-0">
-                    <span className="rounded-full bg-[#FF3B30] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white shadow-[0_2px_8px_rgba(255,59,48,0.45)]">
+                    <span className="rounded-full bg-[#FF3B30] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
                       {format(nowTick, 'HH:mm')}
                     </span>
                   </span>
                   <span className="ml-1 h-2 w-2 shrink-0 rounded-full bg-[#FF3B30]" />
-                  <span className="h-[1.5px] flex-1 bg-[#FF3B30] shadow-[0_0_8px_rgba(255,59,48,0.55)]" />
+                  <span className="h-[1.5px] flex-1 bg-[#FF3B30]" />
                 </div>
               );
             })()}
@@ -1788,7 +1787,7 @@ export const LiquidGlassAgenda = ({
                               <motion.span
                                 animate={{ rotate: [0, 180, 180, 360], scale: [1, 1.12, 1, 1] }}
                                 transition={{ duration: 1.6, repeat: Infinity, ease: [0.65, 0, 0.35, 1], times: [0, 0.35, 0.5, 0.85] }}
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
                               >
                                 <ArrowLeftRight className="h-4 w-4" strokeWidth={2.5} />
                               </motion.span>
@@ -2429,7 +2428,7 @@ export const LiquidGlassAgenda = ({
                   setPendingSwap(null);
                   if (swap) performDrop({ id: swap.from.id, dx: 100, dy: 0 }, { aptId: swap.to.id, time: null }, true);
                 }}
-                className="flex min-h-[54px] items-center justify-center gap-2 rounded-[18px] bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-[16px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-transform active:scale-[0.98]"
+                className="flex min-h-[54px] items-center justify-center gap-2 rounded-[18px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[16px] font-semibold text-white transition-transform active:scale-[0.98]"
               >
                 <ArrowLeftRight className="h-4 w-4" strokeWidth={2.5} />
                 Swap appointments

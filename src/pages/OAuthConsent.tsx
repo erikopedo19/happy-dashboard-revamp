@@ -85,7 +85,7 @@ export default function OAuthConsent() {
               <button
                 disabled={busy}
                 onClick={() => decide(true)}
-                className="flex-1 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-medium py-3 disabled:opacity-50"
+                className="flex-1 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white font-medium py-3 disabled:opacity-50"
               >
                 Approve
               </button>

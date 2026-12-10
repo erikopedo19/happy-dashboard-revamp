@@ -573,7 +573,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
     const inputCls = "w-full h-[54px] px-4 bg-white/[0.04] border border-white/[0.08] rounded-[16px] focus:border-[#FF2D46]/60 focus:bg-white/[0.06] focus:shadow-[0_0_0_4px_rgba(255,45,70,0.12)] focus:outline-none transition text-[15px] text-white placeholder:text-white/30";
     const sectionLabel = "text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40";
     const primaryBtn = "w-full min-h-[56px] px-6 rounded-full font-semibold text-[15px] text-white transition-all flex items-center justify-center gap-2 active:scale-[0.98]";
-    const primaryOn = "bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] shadow-[0_14px_34px_-14px_rgba(255,45,70,0.9),inset_0_1px_0_rgba(255,255,255,0.3)]";
+    const primaryOn = "bg-[#2c2c2e] ring-1 ring-inset ring-white/10";
     const primaryOff = "bg-white/[0.08] text-white/40 cursor-not-allowed";
     const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 border-t border-white/[0.06] bg-[#0B0B0D]/85 px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] backdrop-blur-2xl";
 
@@ -910,7 +910,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                       <motion.span
                                         layoutId="apptform-day"
                                         transition={{ type: "spring", stiffness: 480, damping: 34 }}
-                                        className="absolute inset-0 rounded-[14px] bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] shadow-[0_8px_20px_-8px_rgba(255,45,70,0.9)]"
+                                        className="absolute inset-0 rounded-[14px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
                                       />
                                     )}
                                     <span className="relative">{format(day, 'd')}</span>
@@ -1011,7 +1011,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           initial={{ scale: 0, rotate: -30 }}
                           animate={{ scale: 1, rotate: 0 }}
                           transition={{ type: "spring", stiffness: 320, damping: 16 }}
-                          className="relative w-20 h-20 rounded-full bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] flex items-center justify-center shadow-[0_18px_40px_-12px_rgba(255,45,70,0.9),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                          className="relative w-20 h-20 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 flex items-center justify-center"
                         >
                           <Check className="w-9 h-9 text-white" strokeWidth={3} />
                         </motion.div>
@@ -1484,7 +1484,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                       className={cn(
                         "w-full min-h-[54px] py-3.5 px-6 rounded-[18px] text-[17px] font-semibold transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2",
                         customerName && !isLoading
-                          ? "bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-white"
+                          ? "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
                           : "bg-white/[0.08] text-white/40 cursor-not-allowed"
                       )}
                     >
@@ -1514,7 +1514,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                 </p>
                 <button
                   onClick={handleClose}
-                  className="w-full max-w-xs min-h-[54px] px-8 rounded-[18px] text-[17px] font-semibold transition-transform active:scale-[0.98] bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-white"
+                  className="w-full max-w-xs min-h-[54px] px-8 rounded-[18px] text-[17px] font-semibold transition-transform active:scale-[0.98] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
                 >
                   Done
                 </button>
@@ -1576,7 +1576,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                   className={cn(
                     "w-full min-h-[54px] py-3.5 px-6 rounded-[18px] text-[17px] font-semibold transition-all duration-200 active:scale-[0.99]",
                     selectedTimeSlot
-                      ? "bg-[linear-gradient(180deg,#FF5A6E_0%,#FF2D46_55%,#E0152F_100%)] text-white"
+                      ? "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
                       : "bg-white/[0.08] text-white/40 cursor-not-allowed"
                   )}
                 >

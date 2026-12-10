@@ -453,7 +453,7 @@ const Agenda = () => {
                       animate={{ rotate: 360 }}
                       transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                     >
-                      <div className="w-2 h-2 rounded-full bg-[#0A84FF] shadow-[0_0_10px_#0A84FF]" />
+                      <div className="w-2 h-2 rounded-full bg-[#0A84FF]" />
                     </motion.div>
                   </motion.div>
 
@@ -467,7 +467,7 @@ const Agenda = () => {
                   <motion.button
                     whileTap={{ scale: 0.96 }}
                     onClick={() => navigate('/settings?tab=business')}
-                    className="group relative flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0A0A0C] font-semibold text-sm shadow-[0_8px_30px_rgba(255,255,255,0.18)] hover:shadow-[0_12px_40px_rgba(255,255,255,0.26)] transition-shadow"
+                    className="group relative flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0A0A0C] font-semibold text-sm"
                   >
                     <Settings className="w-4 h-4" />
                     Open business settings
@@ -617,7 +617,7 @@ const Agenda = () => {
                     </Button>
                     <Button
                       onPress={handleNewAppointment}
-                      className="h-9 rounded-xl bg-[#FF2D46] hover:bg-[#FF2D46]/90 text-white text-sm font-semibold px-3 md:px-4 shadow-none"
+                      className="h-9 rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white text-sm font-semibold px-3 md:px-4 shadow-none"
                     >
                       <Plus className="h-4 w-4 md:mr-1.5" />
                       <span className="hidden md:inline">New</span>

@@ -125,7 +125,7 @@ export function PremiumGate({
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
             className="w-full max-w-[340px] rounded-[30px] border border-white/[0.08] bg-[#1C1C1E]/90 px-6 pb-6 pt-7 text-center text-white backdrop-blur-xl"
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-gradient-to-b from-[#FF5A6E] to-[#E0152F] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10">
               <Lock className="h-6 w-6 text-white" strokeWidth={2.2} />
             </div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF8A98]">Pro</p>

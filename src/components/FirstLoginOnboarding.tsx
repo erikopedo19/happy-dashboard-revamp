@@ -591,7 +591,7 @@ export function FirstLoginOnboarding({ onComplete }: { onComplete: () => void })
 
       <footer className="mx-auto flex w-full max-w-lg gap-3 border-t border-white/[0.06] bg-[#09090B] px-5 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4">
         {step > 0 && <button type="button" onClick={() => setStep((current) => current - 1)} className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#1C1C1E] text-white"><ArrowLeft className="h-5 w-5" /></button>}
-        <button type="button" onClick={next} disabled={!canContinue || saving} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-[#FF2D46] text-[15px] font-bold text-white transition active:scale-[0.98] disabled:opacity-40">
+        <button type="button" onClick={next} disabled={!canContinue || saving} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[15px] font-bold text-white transition active:scale-[0.98] disabled:opacity-40">
           {saving ? <Loader2 className="h-5 w-5 animate-spin" /> : step === STEPS.length - 1 ? <><Check className="h-5 w-5" /> Finish setup</> : <>Continue <ArrowRight className="h-5 w-5" /></>}
         </button>
       </footer>

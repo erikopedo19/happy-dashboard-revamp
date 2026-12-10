@@ -351,7 +351,7 @@ export function PayoutSettingsCard() {
               <button
                 onClick={() => run("onboard")}
                 disabled={busy}
-                className="h-11 px-5 rounded-full bg-rose-500 text-white text-[14.5px] font-semibold active:scale-[0.98] transition disabled:opacity-60"
+                className="h-11 px-5 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[14.5px] font-semibold active:scale-[0.98] transition disabled:opacity-60"
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : ready ? "Update details" : "Connect Stripe"}
               </button>

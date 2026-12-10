@@ -877,7 +877,7 @@ const Booking = () => {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               onClick={() => navigate('/find-barber')}
-              className="h-12 rounded-full bg-rose-500 hover:bg-rose-600 text-white px-6"
+              className="h-12 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white px-6"
             >
               Find a barber
             </Button>
@@ -923,7 +923,7 @@ const Booking = () => {
               {isOwner && (
                 <Button
                   onClick={() => navigate('/services')}
-                  className="h-12 rounded-full bg-[#FF2D46] hover:bg-[#FF2D46]/90 text-white px-6"
+                  className="h-12 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white px-6"
                 >
                   Set up services
                 </Button>

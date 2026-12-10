@@ -699,7 +699,7 @@ function PlanMeter({ limit }: { limit: ReturnType<typeof useBookingLimit> }) {
         <button
           type="button"
           onClick={() => { haptic("light"); navigate("/pricing"); }}
-          className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#FF2D46] px-3.5 text-[12px] font-bold text-white transition active:scale-95"
+          className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 px-3.5 text-[12px] font-bold text-white transition active:scale-95"
         >
           Upgrade<ChevronRight className="h-3.5 w-3.5" />
         </button>

@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { addMinutes, format, formatDistanceToNow, isBefore } from "date-fns";
 import {
   Banknote,
-  CalendarDays,
   Clock3,
   History,
   Phone,
@@ -24,16 +23,6 @@ export type SlotSheetAppointment = {
   totalDurationMinutes?: number | null;
   customer: { id: string; name: string; phone?: string; email?: string };
   service: { id: string; name: string; duration: number; color?: string };
-};
-
-type ClientBooking = {
-  id: string;
-  appointment_date: string;
-  appointment_time: string;
-  status: string;
-  price: number | null;
-  service: { name: string } | null;
-  stylist: { name: string } | null;
 };
 
 const startOf = (apt: Pick<SlotSheetAppointment, "appointment_date" | "appointment_time">) => {
@@ -63,40 +52,6 @@ function Row({ icon: Icon, label, children }: {
   );
 }
 
-function BookingLine({ booking }: { booking: ClientBooking }) {
-  const cancelled = booking.status === "cancelled";
-  return (
-    <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-black/[0.03] dark:bg-white/[0.04]">
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold text-gray-900 dark:text-zinc-100">
-          {booking.service?.name || "Appointment"}
-        </div>
-        <div className="mt-0.5 text-[11px] text-gray-500 dark:text-zinc-500">
-          {format(startOf(booking), "EEE, MMM d")} · {String(booking.appointment_time).slice(0, 5)}
-          {booking.stylist?.name ? ` · ${booking.stylist.name}` : ""}
-        </div>
-      </div>
-      <span
-        className={cn(
-          "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize",
-          cancelled
-            ? "bg-black/[0.06] text-gray-500 dark:bg-white/[0.08] dark:text-zinc-400"
-            : booking.status === "completed"
-              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-              : "bg-black/[0.06] text-gray-600 dark:bg-white/[0.08] dark:text-zinc-300",
-        )}
-      >
-        {booking.status}
-      </span>
-      {booking.price != null && (
-        <span className="shrink-0 text-[12px] font-semibold tabular-nums text-gray-700 dark:text-zinc-300">
-          ${booking.price}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function AppointmentSlotSheet({
   appointment,
   open,
@@ -122,26 +77,19 @@ export function AppointmentSlotSheet({
     },
   });
 
-  const { data: history } = useQuery({
-    queryKey: ["appointment-client-history", user?.id, customerId],
+  // One cheap count instead of loading the client's whole booking history.
+  const { data: visits } = useQuery({
+    queryKey: ["appointment-client-visits", user?.id, customerId],
     enabled: open && !!user?.id && !!customerId,
+    staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { count } = await supabase
         .from("appointments")
-        .select("id, appointment_date, appointment_time, status, price, service:services(name), stylist:stylists(name)")
+        .select("id", { count: "exact", head: true })
         .eq("user_id", user!.id)
         .eq("customer_id", customerId!)
-        .order("appointment_date", { ascending: false })
-        .order("appointment_time", { ascending: false })
-        .limit(30);
-      const rows = (data ?? []) as unknown as ClientBooking[];
-      const now = new Date();
-      return {
-        upcoming: rows
-          .filter((r) => !isBefore(startOf(r), now) && r.status !== "cancelled")
-          .reverse(),
-        past: rows.filter((r) => isBefore(startOf(r), now)),
-      };
+        .neq("status", "cancelled");
+      return count ?? 0;
     },
   });
 
@@ -158,7 +106,7 @@ export function AppointmentSlotSheet({
       onOpenChange={onOpenChange}
       title={appointment.customer.name}
       description={format(start, "EEEE, MMM d, yyyy")}
-      detents={[0.42, 0.92]}
+      detents={[0.56, 0.92]}
       closeLabel="Close"
     >
       {/* Summary — visible at the peek detent */}
@@ -214,6 +162,11 @@ export function AppointmentSlotSheet({
             ${appointment.price}
           </Row>
         )}
+        {visits != null && visits > 0 && (
+          <Row icon={History} label="Visits">
+            {visits} {visits === 1 ? "booking" : "bookings"}
+          </Row>
+        )}
         {appointment.customer.phone && (
           <Row icon={Phone} label="Phone">
             <a href={`tel:${appointment.customer.phone}`} className="underline-offset-2 hover:underline">
@@ -221,39 +174,6 @@ export function AppointmentSlotSheet({
             </a>
           </Row>
         )}
-      </div>
-
-      {/* History — revealed when the sheet is pulled to the tall detent */}
-      <div className="mt-5">
-        <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-gray-400 dark:text-zinc-500">
-          <CalendarDays className="h-3.5 w-3.5" />
-          Upcoming bookings
-          {history && <span className="text-gray-300 dark:text-zinc-600">({history.upcoming.length})</span>}
-        </div>
-        <div className="space-y-1.5">
-          {!history ? (
-            <div className="h-10 animate-pulse rounded-xl bg-black/[0.04] dark:bg-white/[0.05]" />
-          ) : history.upcoming.length === 0 ? (
-            <p className="px-1 py-2 text-[12px] text-gray-400 dark:text-zinc-500">No upcoming bookings</p>
-          ) : (
-            history.upcoming.map((b) => <BookingLine key={b.id} booking={b} />)
-          )}
-        </div>
-
-        <div className="mb-2 mt-5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-gray-400 dark:text-zinc-500">
-          <History className="h-3.5 w-3.5" />
-          Past bookings
-          {history && <span className="text-gray-300 dark:text-zinc-600">({history.past.length})</span>}
-        </div>
-        <div className="space-y-1.5">
-          {!history ? (
-            <div className="h-10 animate-pulse rounded-xl bg-black/[0.04] dark:bg-white/[0.05]" />
-          ) : history.past.length === 0 ? (
-            <p className="px-1 py-2 text-[12px] text-gray-400 dark:text-zinc-500">No past bookings</p>
-          ) : (
-            history.past.map((b) => <BookingLine key={b.id} booking={b} />)
-          )}
-        </div>
       </div>
     </BottomSheet>
   );

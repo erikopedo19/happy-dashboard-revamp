@@ -28,7 +28,7 @@ const DrawerOverlay = React.forwardRef<
     ref={ref}
     data-native-surface="sheet"
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]",
+      "fixed inset-0 z-50 bg-black/40 dark:bg-black/60",
       "data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:duration-300",
       "data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:duration-200",
       className
@@ -51,8 +51,6 @@ const DrawerContent = React.forwardRef<
         "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto max-h-[92vh] flex-col overflow-hidden",
         "rounded-t-[32px] border border-black/[0.04] dark:border-white/[0.08]",
         "bg-white dark:bg-[#121214] text-[#1C1C1E] dark:text-white",
-        "shadow-[0_-8px_40px_-12px_rgba(0,0,0,0.25)] dark:shadow-[0_-8px_40px_-12px_rgba(0,0,0,0.6)]",
-        "transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
         className
       )}
       {...props}

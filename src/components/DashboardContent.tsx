@@ -273,7 +273,7 @@ export function DashboardContent() {
               <NotificationBell />
               <Button
                 onClick={() => navigate('/agenda')}
-                className="h-9 rounded-xl bg-[#FF2D46] hover:bg-[#FF2D46]/90 text-white text-sm font-semibold px-4 shadow-none"
+                className="h-9 rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white text-sm font-semibold px-4 shadow-none"
               >
                 <Plus className="h-4 w-4 mr-1.5" />
                 <span className="hidden sm:inline">New booking</span>

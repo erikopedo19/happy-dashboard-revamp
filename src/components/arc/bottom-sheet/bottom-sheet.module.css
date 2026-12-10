@@ -2,10 +2,10 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.4);
 }
 :global(.dark) .overlay {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 /* The sheet is pinned to the bottom edge; --sheet-extension hangs below the
@@ -26,7 +26,8 @@
   background: #ffffff;
   border-radius: 26px 26px 0 0;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.22);
+  box-shadow: none;
+  will-change: transform;
   outline: none;
   overflow: hidden;
   touch-action: none;
@@ -35,7 +36,7 @@
 :global(.dark) .sheet {
   background: #0a0a0c;
   border-top-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6);
+  box-shadow: none;
 }
 
 .header {
