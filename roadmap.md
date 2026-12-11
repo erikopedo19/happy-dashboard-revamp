@@ -1,5 +1,9 @@
 # Current work
 
+- [x] Simplify the Agenda appointment drawer to essentials, remove drawer/button glows, and switch rose action buttons to flat dark Apple-style controls.
+- [x] Verify drawer open/expand/close in isolated fixtures at 320/430/1280px, light/dark and reduced motion; verify actual Pricing and welcome buttons. Three Agenda handle regression tests pass.
+- [ ] Verify updated Agenda drawers with a real signed-in account; blocked by the unavailable external Supabase session.
+
 - [x] Restore tap-only QR access directly in Booking Link, remove booking button glow, and refresh the login background; phone/desktop login and isolated QR open/reveal/close checked. Signed-in booking-page verification remains unavailable without an external Supabase session.
 
 - [x] Refresh account, booking, membership, review, marketing and owner emails with the Cutzioo PNG logo and a shared minimal design; deployed 13 functions, checked 29 sample variants at 320/430/800px (87 checks), and passed 48 existing rule tests. Actual inbox rendering remains unverified; no customer emails were sent during design testing.

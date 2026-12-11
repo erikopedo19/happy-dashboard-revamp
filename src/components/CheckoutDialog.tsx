@@ -140,7 +140,7 @@ export function CheckoutDialog({ open, onOpenChange, item }: CheckoutDialogProps
           disabled={!accepted || busy}
           className={cn(
             "mt-4 w-full h-[52px] rounded-full text-[16px] font-semibold transition active:scale-[0.98] flex items-center justify-center gap-2",
-            accepted && !busy ? "bg-rose-500 text-white" : "bg-black/[0.06] dark:bg-white/[0.07] text-black/35 dark:text-white/35"
+            accepted && !busy ? "bg-action text-action-foreground" : "bg-black/[0.06] dark:bg-white/[0.07] text-black/35 dark:text-white/35"
           )}
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : isPayPal ? `Pay ${price} with PayPal` : `Pay ${price}`}

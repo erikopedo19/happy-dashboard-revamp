@@ -185,7 +185,7 @@ export function SuggestBarberSheet({
                   <motion.div
                     animate={{ scale: [1, 1.06, 1] }}
                     transition={{ duration: 1.5, ease: "easeInOut", repeat: Infinity }}
-                    className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
+                    className="flex h-16 w-16 items-center justify-center rounded-full bg-action ring-1 ring-inset ring-action-border"
                   >
                     <Radar className="h-8 w-8" />
                   </motion.div>

@@ -313,7 +313,7 @@ export default function Aggelies() {
                 {active && (
                   <motion.span
                     layoutId="aggelies-tab"
-                    className="absolute inset-0 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
+                    className="absolute inset-0 rounded-full bg-action ring-1 ring-inset ring-action-border"
                     transition={spring}
                   />
                 )}
@@ -652,7 +652,7 @@ function ListingCard({
             href={listing.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[13.5px] font-semibold text-white transition active:scale-[0.97]"
+            className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full bg-action ring-1 ring-inset ring-action-border text-[13.5px] font-semibold text-action-foreground transition active:scale-[0.97]"
           >
             <ExternalLink className="h-4 w-4" /> Contact on {listing.source_name || "source"}
           </a>
@@ -665,7 +665,7 @@ function ListingCard({
             "flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-full text-[13.5px] font-semibold transition active:scale-[0.97]",
             applied
               ? "bg-emerald-500/15 text-emerald-400"
-              : "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
+              : "bg-action ring-1 ring-inset ring-action-border text-action-foreground"
           )}
         >
           {applied ? (
@@ -836,7 +836,7 @@ function ApplySheet({
                 <Button
                   onClick={submit}
                   disabled={sending}
-                  className="h-12 w-full rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[15px] font-bold text-white"
+                  className="h-12 w-full rounded-full bg-action ring-1 ring-inset ring-action-border text-[15px] font-bold text-action-foreground"
                 >
                   {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="mr-2 h-4 w-4" /> Send application</>}
                 </Button>

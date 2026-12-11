@@ -63,6 +63,14 @@ body {
 /* Modern Dashboard Design System - CSS Variables */
 @layer base {
   :root {
+    --action: 240 2% 18%;
+    --action-hover: 240 2% 23%;
+    --action-foreground: 0 0% 100%;
+    --action-border: 0 0% 100% / 0.1;
+    --sheet-surface: 0 0% 100%;
+    --sheet-ink: 240 6% 7%;
+    --sheet-muted: 240 3% 46%;
+    --sheet-overlay: 0 0% 0% / 0.4;
     /* Cutzio — Deep Charcoal + Rose */
     --background: 220 18% 10%;
     --foreground: 210 25% 96%;
@@ -1529,11 +1537,11 @@ html.is-native #root {
   padding: 14px 16px;
   border: 1px solid rgb(255 255 255 / 0.18);
   border-radius: 999px;
-  background: var(--pw-action);
-  color: #fff;
+  background: hsl(var(--action));
+  color: hsl(var(--action-foreground));
   font-size: 1rem;
   font-weight: 600;
-  box-shadow: 0 8px 24px -10px rgb(225 29 72 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.28);
+  box-shadow: none;
 }
 .pricing-continue > svg { flex-shrink: 0; }
 .pricing-secure { justify-content: center; margin-top: 10px; color: var(--pw-muted); font-size: 0.6875rem; text-align: center; }
@@ -2374,3 +2382,11 @@ html.cz-sheet-open::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .rp-fill-x, .rp-fill-y { transition: none; }
 }
+
+.dark {
+  --sheet-surface: 240 9% 4%;
+  --sheet-ink: 240 5% 96%;
+  --sheet-muted: 240 3% 65%;
+  --sheet-overlay: 0 0% 0% / 0.6;
+}
+.pricing-continue:hover:not(:disabled) { background: hsl(var(--action-hover)); }

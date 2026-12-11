@@ -20,3 +20,6 @@ Cancelling a past-due Pro plan ends it immediately and voids its open invoices; 
 Mobile navigation uses semantic surface tokens and accessible dialog primitives; dock targets stay at least 44px and retain labels when compact to keep phone navigation usable.
 Customer email templates share `_shared/email-design.ts` tokens and a table-based branded layout; inline styles and a public PNG logo keep transactional emails compatible with mail clients.
 Booking Link embeds the shared BookingQR controls using the saved public URL; QR scenes initialize only after a tap, avoiding overlays while editing the link.
+
+Primary action buttons use shared action tokens rather than brand-accent fills; this keeps dark flat buttons consistent across themes.
+Appointment drawers retain the last appointment during exit and fetch only summary details with a short cache; this avoids abrupt closing and unnecessary history loading.

@@ -676,7 +676,7 @@ const BookingLinkGenerator = ({ stickySave = false }: { stickySave?: boolean }) 
           variant="ghost"
           onClick={updateSlug}
           disabled={isGenerating || customSlug.trim().length === 0}
-          className="w-full h-12 bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c] shadow-none text-[15px]"
+          className="w-full h-12 bg-action ring-1 ring-inset ring-action-border text-action-foreground hover:bg-action-hover shadow-none text-[15px]"
         >
           {isGenerating ? (
             <>

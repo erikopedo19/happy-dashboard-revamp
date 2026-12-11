@@ -179,7 +179,7 @@ const MicrositePanel = ({ slug }: { slug: string }) => {
             type="button"
             onClick={saveAbout}
             disabled={saving}
-            className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[14px] font-semibold text-white active:scale-[0.98] transition disabled:opacity-60"
+            className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-action ring-1 ring-inset ring-action-border text-[14px] font-semibold text-action-foreground active:scale-[0.98] transition disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             Save about
@@ -189,7 +189,7 @@ const MicrositePanel = ({ slug }: { slug: string }) => {
       <div className="flex flex-col sm:flex-row gap-2.5">
         <button
           onClick={() => navigate("/microsite")}
-          className="flex-1 h-12 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition"
+          className="flex-1 h-12 rounded-full bg-action ring-1 ring-inset ring-action-border text-action-foreground text-[14px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition"
         >
           <Pencil className="h-4 w-4" strokeWidth={2.3} />
           Customise website
@@ -350,7 +350,7 @@ const BookingPage = () => {
                       {active && (
                         <motion.span
                           layoutId="bookingTabPill"
-                          className="absolute inset-0 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
+                          className="absolute inset-0 rounded-full bg-action ring-1 ring-inset ring-action-border"
                           transition={{ type: "spring", stiffness: 450, damping: 32 }}
                         />
                       )}

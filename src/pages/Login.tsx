@@ -111,7 +111,7 @@ export function Login04() {
 
               <Button
                 isDisabled={isLoading}
-                className="w-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white font-semibold h-11 shadow-sm transition-all"
+                className="w-full bg-action ring-1 ring-inset ring-action-border hover:bg-action-hover text-action-foreground font-semibold h-11 shadow-sm transition-all"
               >
                 {isLoading ? (
                   <div className="flex items-center gap-2">

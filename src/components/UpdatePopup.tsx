@@ -59,7 +59,7 @@ export function UpdatePopup() {
             </p>
             <button
               onClick={dismiss}
-              className="mt-3 h-10 w-full rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[13px] font-semibold active:scale-[0.98] transition"
+              className="mt-3 h-10 w-full rounded-xl bg-action ring-1 ring-inset ring-action-border text-action-foreground text-[13px] font-semibold active:scale-[0.98] transition"
             >
               Got it
             </button>

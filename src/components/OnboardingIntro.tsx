@@ -165,7 +165,7 @@ export function OnboardingIntro({ onDone }: { onDone: () => void }) {
           whileTap={{ scale: 0.97 }}
           className="mt-6 flex h-[64px] w-full items-center rounded-full bg-[#141416]/90 p-2 pr-5 ring-1 ring-white/10 backdrop-blur-xl"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF5A6E] to-[#E0152F] shadow-[0_8px_20px_rgba(255,45,70,0.45)]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-action ring-1 ring-action-border">
             <Scissors className="h-5 w-5 text-white" strokeWidth={2.2} />
           </span>
           <span className="ml-4 flex-1 text-left text-[16px] font-semibold">{last ? "Get Started" : "Next"}</span>

@@ -373,7 +373,7 @@ export function SubscriptionPanel({ variant = "desktop" }: { variant?: "desktop"
               <Button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="h-12 w-full rounded-2xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[15px] font-semibold text-white shadow-none hover:bg-[#3a3a3c]"
+                className="h-12 w-full rounded-2xl bg-action ring-1 ring-inset ring-action-border text-[15px] font-semibold text-action-foreground shadow-none hover:bg-action-hover"
               >
                 Keep Pro
               </Button>

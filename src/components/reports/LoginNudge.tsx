@@ -57,7 +57,7 @@ export function LoginNudge({ delaySec = 40 }: { delaySec?: number }) {
             <div className="relative mt-3.5 flex items-center gap-2.5">
               <Link
                 to={`/auth?next=${encodeURIComponent(window.location.pathname)}`}
-                className="flex-1 h-11 rounded-[12px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[14px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform"
+                className="flex-1 h-11 rounded-[12px] bg-action ring-1 ring-inset ring-action-border text-action-foreground text-[14px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform"
               >
                 Sign in
               </Link>

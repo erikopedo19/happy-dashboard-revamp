@@ -113,7 +113,7 @@ export function SocialLinksCard({ variant = "desktop" }: { variant?: "desktop" |
           <Button
             onClick={save}
             disabled={saving}
-            className="h-11 w-full rounded-2xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c]"
+            className="h-11 w-full rounded-2xl bg-action ring-1 ring-inset ring-action-border text-action-foreground hover:bg-action-hover"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

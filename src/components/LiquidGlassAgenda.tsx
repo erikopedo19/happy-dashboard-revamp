@@ -1611,7 +1611,7 @@ export const LiquidGlassAgenda = ({
                       }}
                     className={cn(
                       "mt-7 flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold transition-all",
-                      "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c]"
+                      "bg-action ring-1 ring-inset ring-action-border text-action-foreground hover:bg-action-hover"
                     )}
                   >
                     <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -1787,7 +1787,7 @@ export const LiquidGlassAgenda = ({
                               <motion.span
                                 animate={{ rotate: [0, 180, 180, 360], scale: [1, 1.12, 1, 1] }}
                                 transition={{ duration: 1.6, repeat: Infinity, ease: [0.65, 0, 0.35, 1], times: [0, 0.35, 0.5, 0.85] }}
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-action ring-1 ring-inset ring-action-border text-action-foreground"
                               >
                                 <ArrowLeftRight className="h-4 w-4" strokeWidth={2.5} />
                               </motion.span>
@@ -2428,7 +2428,7 @@ export const LiquidGlassAgenda = ({
                   setPendingSwap(null);
                   if (swap) performDrop({ id: swap.from.id, dx: 100, dy: 0 }, { aptId: swap.to.id, time: null }, true);
                 }}
-                className="flex min-h-[54px] items-center justify-center gap-2 rounded-[18px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[16px] font-semibold text-white transition-transform active:scale-[0.98]"
+                className="flex min-h-[54px] items-center justify-center gap-2 rounded-[18px] bg-action ring-1 ring-inset ring-action-border text-[16px] font-semibold text-action-foreground transition-transform active:scale-[0.98]"
               >
                 <ArrowLeftRight className="h-4 w-4" strokeWidth={2.5} />
                 Swap appointments

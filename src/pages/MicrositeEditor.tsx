@@ -186,7 +186,7 @@ export const MicrositeEditorPanel = () => {
             <Button
               onPress={save}
               isDisabled={saving}
-              className="h-11 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 active:scale-[0.97] transition-transform text-white font-semibold px-5"
+              className="h-11 rounded-full bg-action ring-1 ring-inset ring-action-border active:scale-[0.97] transition-transform text-action-foreground font-semibold px-5"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Save className="h-4 w-4 mr-1.5" /> Save</>}
             </Button>

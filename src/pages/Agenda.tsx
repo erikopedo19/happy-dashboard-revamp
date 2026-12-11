@@ -617,7 +617,7 @@ const Agenda = () => {
                     </Button>
                     <Button
                       onPress={handleNewAppointment}
-                      className="h-9 rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 hover:bg-[#3a3a3c] text-white text-sm font-semibold px-3 md:px-4 shadow-none"
+                      className="h-9 rounded-xl bg-action ring-1 ring-inset ring-action-border hover:bg-action-hover text-action-foreground text-sm font-semibold px-3 md:px-4 shadow-none"
                     >
                       <Plus className="h-4 w-4 md:mr-1.5" />
                       <span className="hidden md:inline">New</span>

@@ -1,16 +1,14 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addMinutes, format, formatDistanceToNow, isBefore } from "date-fns";
 import {
   Banknote,
   Clock3,
-  History,
   Phone,
   Scissors,
   UserRound,
 } from "lucide-react";
 import { BottomSheet } from "@/components/arc/bottom-sheet/bottom-sheet";
-import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -39,13 +37,13 @@ function Row({ icon: Icon, label, children }: {
 }) {
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-gray-500 dark:bg-white/[0.07] dark:text-zinc-400">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <Icon className="h-4 w-4" />
       </span>
-      <span className="w-16 shrink-0 text-[12px] font-medium uppercase tracking-wide text-gray-400 dark:text-zinc-500">
+      <span className="w-16 shrink-0 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-gray-900 dark:text-zinc-100">
+      <span className="min-w-0 flex-1 break-words text-[14px] font-semibold text-foreground">
         {children}
       </span>
     </div>
@@ -53,7 +51,7 @@ function Row({ icon: Icon, label, children }: {
 }
 
 export function AppointmentSlotSheet({
-  appointment,
+  appointment: currentAppointment,
   open,
   onOpenChange,
 }: {
@@ -61,35 +59,23 @@ export function AppointmentSlotSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { user } = useAuth();
-  const customerId = appointment?.customer?.id;
+  // Keep the last visible appointment until the closing animation finishes.
+  const lastAppointment = useRef(currentAppointment);
+  if (currentAppointment) lastAppointment.current = currentAppointment;
+  const appointment = currentAppointment ?? lastAppointment.current;
 
   const { data: stylistName } = useQuery({
     queryKey: ["appointment-stylist", appointment?.id],
     enabled: open && !!appointment?.id,
+    staleTime: 60_000,
     queryFn: async () => {
+      if (!appointment) return null;
       const { data } = await supabase
         .from("appointments")
         .select("stylist:stylists(name)")
-        .eq("id", appointment!.id)
+        .eq("id", appointment.id)
         .maybeSingle();
       return (data?.stylist as { name: string } | null)?.name ?? null;
-    },
-  });
-
-  // One cheap count instead of loading the client's whole booking history.
-  const { data: visits } = useQuery({
-    queryKey: ["appointment-client-visits", user?.id, customerId],
-    enabled: open && !!user?.id && !!customerId,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { count } = await supabase
-        .from("appointments")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user!.id)
-        .eq("customer_id", customerId!)
-        .neq("status", "cancelled");
-      return count ?? 0;
     },
   });
 
@@ -110,19 +96,19 @@ export function AppointmentSlotSheet({
       closeLabel="Close"
     >
       {/* Summary — visible at the peek detent */}
-      <div className="mb-2 flex items-center justify-between rounded-2xl bg-black/[0.03] px-4 py-3 dark:bg-white/[0.05]">
+      <div className="mb-2 flex items-center justify-between rounded-2xl bg-muted/50 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <Clock3 className="h-4 w-4 text-gray-500 dark:text-zinc-400" />
+          <Clock3 className="h-4 w-4 text-muted-foreground" />
           <div>
-            <span className="block text-[17px] font-bold tabular-nums leading-5 text-gray-900 dark:text-white">
+            <span className="block text-[17px] font-bold tabular-nums leading-5 text-foreground">
               {format(start, "HH:mm")} – {format(end, "HH:mm")}
             </span>
             <span
               className={cn(
                 "block text-[11px] font-medium leading-4",
                 isBefore(start, new Date())
-                  ? "text-gray-400 dark:text-zinc-500"
-                  : "text-emerald-600 dark:text-emerald-400",
+                  ? "text-muted-foreground"
+                  : "text-success",
               )}
             >
               {isBefore(start, new Date()) ? "Past" : "Future"} · {formatDistanceToNow(start, { addSuffix: true })}
@@ -133,17 +119,17 @@ export function AppointmentSlotSheet({
           className={cn(
             "rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize",
             appointment.status === "cancelled"
-              ? "bg-black/[0.06] text-gray-500 dark:bg-white/[0.08] dark:text-zinc-400"
+              ? "bg-muted text-muted-foreground"
               : appointment.status === "completed"
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                : "bg-black/[0.06] text-gray-600 dark:bg-white/[0.08] dark:text-zinc-300",
+                ? "bg-success/15 text-success"
+                : "bg-muted text-muted-foreground",
           )}
         >
           {appointment.status}
         </span>
       </div>
 
-      <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+      <div className="divide-y divide-border">
         <Row icon={Scissors} label="Service">
           <span className="inline-flex items-center gap-2">
             <span
@@ -151,7 +137,7 @@ export function AppointmentSlotSheet({
               style={{ backgroundColor: accent }}
             />
             {appointment.service.name}
-            <span className="font-normal text-gray-400 dark:text-zinc-500">· {duration}m</span>
+            <span className="font-normal text-muted-foreground">· {duration}m</span>
           </span>
         </Row>
         <Row icon={UserRound} label="Stylist">
@@ -160,11 +146,6 @@ export function AppointmentSlotSheet({
         {appointment.price != null && (
           <Row icon={Banknote} label="Price">
             ${appointment.price}
-          </Row>
-        )}
-        {visits != null && visits > 0 && (
-          <Row icon={History} label="Visits">
-            {visits} {visits === 1 ? "booking" : "bookings"}
           </Row>
         )}
         {appointment.customer.phone && (

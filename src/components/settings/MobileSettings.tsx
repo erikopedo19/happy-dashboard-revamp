@@ -608,7 +608,7 @@ export function MobileSettings(props: any) {
                   whileTap={{ scale: 0.98 }}
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[14px] font-semibold text-white disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action ring-1 ring-inset ring-action-border text-[14px] font-semibold text-action-foreground disabled:opacity-60"
                 >
                   {saveMutation.isPending ? (
                     <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</>
@@ -833,7 +833,7 @@ export function MobileSettings(props: any) {
                   whileTap={{ scale: 0.98 }}
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-[14px] font-semibold text-white disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-action ring-1 ring-inset ring-action-border text-[14px] font-semibold text-action-foreground disabled:opacity-60"
                 >
                   {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Save alert settings

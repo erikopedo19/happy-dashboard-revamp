@@ -147,7 +147,7 @@ export function BookingQR({ url, businessName, isPremium }: BookingQRProps) {
           variant="ghost"
           onClick={handleShare}
           disabled={!qrBlob}
-          className="h-11 px-4 rounded-xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white hover:bg-[#3a3a3c] hover:text-white shadow-none text-[13px]"
+          className="h-11 px-4 rounded-xl bg-action ring-1 ring-inset ring-action-border text-action-foreground hover:bg-action-hover hover:text-action-foreground shadow-none text-[13px]"
         >
           <Share2 className="h-4 w-4" /> Share flyer
         </Button>

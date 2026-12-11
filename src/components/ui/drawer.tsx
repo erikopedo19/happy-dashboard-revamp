@@ -4,7 +4,7 @@ import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@/lib/utils"
 
 const Drawer = ({
-  shouldScaleBackground = true,
+  shouldScaleBackground = false,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
   <DrawerPrimitive.Root
@@ -49,13 +49,13 @@ const DrawerContent = React.forwardRef<
       data-native-surface="sheet"
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto max-h-[92vh] flex-col overflow-hidden",
-        "rounded-t-[32px] border border-black/[0.04] dark:border-white/[0.08]",
-        "bg-white dark:bg-[#121214] text-[#1C1C1E] dark:text-white",
+        "rounded-t-[32px] border border-border",
+        "bg-popover text-popover-foreground shadow-none",
         className
       )}
       {...props}
     >
-      <div className="mx-auto mt-3.5 h-1.5 w-10 shrink-0 rounded-full bg-black/10 dark:bg-white/15" />
+      <div className="mx-auto mt-3.5 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/25" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>
@@ -91,7 +91,7 @@ const DrawerTitle = React.forwardRef<
   <DrawerPrimitive.Title
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight text-[#1C1C1E] dark:text-white",
+      "text-lg font-semibold leading-none tracking-normal text-foreground",
       className
     )}
     {...props}
@@ -105,7 +105,7 @@ const DrawerDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[#8E8E93] dark:text-white/50", className)}
+    className={cn("text-sm text-muted-foreground", className)}
     {...props}
   />
 ))

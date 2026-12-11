@@ -135,7 +135,7 @@ export function BoostBarbershopCard() {
           <Button
             onClick={startBoost}
             disabled={loading || claiming}
-            className="mt-4 h-12 w-full rounded-2xl bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white text-[15px] font-semibold hover:bg-[#3a3a3c] active:scale-[0.98] transition-transform border-0 shadow-none disabled:opacity-50"
+            className="mt-4 h-12 w-full rounded-2xl bg-action ring-1 ring-inset ring-action-border text-action-foreground text-[15px] font-semibold hover:bg-action-hover active:scale-[0.98] transition-transform border-0 shadow-none disabled:opacity-50"
           >
             {loading || claiming ? (
               <Loader2 className="h-4 w-4 animate-spin" />

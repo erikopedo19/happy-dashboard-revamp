@@ -570,29 +570,25 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
     const selectedPeriodColor = selectedTimeSlot
       ? (Number(selectedTimeSlot.slice(0, 2)) < 12 ? "#FFB020" : Number(selectedTimeSlot.slice(0, 2)) < 17 ? "#FF5A6E" : "#8B5CF6")
       : "#FF2D46";
-    const inputCls = "w-full h-[54px] px-4 bg-white/[0.04] border border-white/[0.08] rounded-[16px] focus:border-[#FF2D46]/60 focus:bg-white/[0.06] focus:shadow-[0_0_0_4px_rgba(255,45,70,0.12)] focus:outline-none transition text-[15px] text-white placeholder:text-white/30";
+    const inputCls = "w-full h-[54px] px-4 bg-white/[0.04] border border-white/[0.08] rounded-[16px] focus:border-[#FF2D46]/60 focus:bg-white/[0.06] focus:outline-none transition text-[15px] text-white placeholder:text-white/30";
     const sectionLabel = "text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40";
     const primaryBtn = "w-full min-h-[56px] px-6 rounded-full font-semibold text-[15px] text-white transition-all flex items-center justify-center gap-2 active:scale-[0.98]";
-    const primaryOn = "bg-[#2c2c2e] ring-1 ring-inset ring-white/10";
+    const primaryOn = "bg-action ring-1 ring-inset ring-action-border";
     const primaryOff = "bg-white/[0.08] text-white/40 cursor-not-allowed";
-    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 border-t border-white/[0.06] bg-[#0B0B0D]/85 px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] backdrop-blur-2xl";
+    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 border-t border-white/[0.06] bg-[#0B0B0D] px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]";
 
     return (
       <BottomDrawer open={isOpen} onOpenChange={(v) => (!v ? handleClose() : null)}>
-        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#0B0B0D] dark:bg-[#0B0B0D] border-white/[0.08] rounded-t-[32px] p-0 overflow-hidden shadow-[0_-24px_80px_-16px_rgba(0,0,0,0.7)]">
+        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#0B0B0D] dark:bg-[#0B0B0D] border-white/[0.08] rounded-t-[32px] p-0 overflow-hidden shadow-none">
           <BottomDrawerTitle className="sr-only">Book Appointment</BottomDrawerTitle>
           <BottomDrawerDescription className="sr-only">Select a service, stylist, date and time to book an appointment.</BottomDrawerDescription>
-
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden">
-            <div className="absolute -top-32 left-1/2 h-64 w-[30rem] -translate-x-1/2 rounded-full bg-[#FF2D46]/25 blur-[90px]" />
-          </div>
 
           <div
             ref={contentRef}
             className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-6"
           >
             {/* Sticky header with step progress */}
-            <div className="sticky top-0 z-30 bg-[#0B0B0D]/75 backdrop-blur-2xl border-b border-white/[0.06]">
+            <div className="sticky top-0 z-30 bg-[#0B0B0D] border-b border-white/[0.06]">
               <div className="px-4 pt-2 pb-2.5 flex items-center justify-between gap-3">
                 <button
                   onClick={step === "details" ? () => setStep("datetime") : handleClose}
@@ -736,7 +732,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                   <span
                                     aria-hidden
                                     className="absolute left-1.5 top-2.5 bottom-2.5 w-1 rounded-full"
-                                    style={{ backgroundColor: color, boxShadow: `0 0 10px color-mix(in srgb, ${color} 55%, transparent)` }}
+                                    style={{ backgroundColor: color }}
                                   />
                                   <div className="min-w-0">
                                     <p className="text-[15px] font-semibold text-white truncate">{service.name}</p>
@@ -910,7 +906,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                       <motion.span
                                         layoutId="apptform-day"
                                         transition={{ type: "spring", stiffness: 480, damping: 34 }}
-                                        className="absolute inset-0 rounded-[14px] bg-[#2c2c2e] ring-1 ring-inset ring-white/10"
+                                        className="absolute inset-0 rounded-[14px] bg-action ring-1 ring-inset ring-action-border"
                                       />
                                     )}
                                     <span className="relative">{format(day, 'd')}</span>
@@ -1011,7 +1007,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           initial={{ scale: 0, rotate: -30 }}
                           animate={{ scale: 1, rotate: 0 }}
                           transition={{ type: "spring", stiffness: 320, damping: 16 }}
-                          className="relative w-20 h-20 rounded-full bg-[#2c2c2e] ring-1 ring-inset ring-white/10 flex items-center justify-center"
+                          className="relative w-20 h-20 rounded-full bg-action ring-1 ring-inset ring-action-border flex items-center justify-center"
                         >
                           <Check className="w-9 h-9 text-white" strokeWidth={3} />
                         </motion.div>
@@ -1110,7 +1106,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                     <span
                       aria-hidden
                       className="absolute left-2 top-3 bottom-3 w-1.5 rounded-full"
-                      style={{ backgroundColor: selectedPeriodColor, boxShadow: `0 0 14px ${selectedPeriodColor}` }}
+                      style={{ backgroundColor: selectedPeriodColor }}
                     />
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
@@ -1132,7 +1128,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
             )}
           </div>
           {step === "datetime" && showTimeSelection && selectedService && (
-            <div className="relative z-30 shrink-0 border-t border-white/[0.06] bg-[#0B0B0D]/90 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-2xl">
+            <div className="relative z-30 shrink-0 border-t border-white/[0.06] bg-[#0B0B0D]/90 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={handleContinue}
@@ -1484,7 +1480,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                       className={cn(
                         "w-full min-h-[54px] py-3.5 px-6 rounded-[18px] text-[17px] font-semibold transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2",
                         customerName && !isLoading
-                          ? "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
+                          ? "bg-action ring-1 ring-inset ring-action-border text-action-foreground"
                           : "bg-white/[0.08] text-white/40 cursor-not-allowed"
                       )}
                     >
@@ -1514,7 +1510,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                 </p>
                 <button
                   onClick={handleClose}
-                  className="w-full max-w-xs min-h-[54px] px-8 rounded-[18px] text-[17px] font-semibold transition-transform active:scale-[0.98] bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
+                  className="w-full max-w-xs min-h-[54px] px-8 rounded-[18px] text-[17px] font-semibold transition-transform active:scale-[0.98] bg-action ring-1 ring-inset ring-action-border text-action-foreground"
                 >
                   Done
                 </button>
@@ -1576,7 +1572,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                   className={cn(
                     "w-full min-h-[54px] py-3.5 px-6 rounded-[18px] text-[17px] font-semibold transition-all duration-200 active:scale-[0.99]",
                     selectedTimeSlot
-                      ? "bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white"
+                      ? "bg-action ring-1 ring-inset ring-action-border text-action-foreground"
                       : "bg-white/[0.08] text-white/40 cursor-not-allowed"
                   )}
                 >

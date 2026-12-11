@@ -640,7 +640,7 @@ const Settings = () => {
                     size="sm"
                     onPress={() => saveMutation.mutate()}
                     isDisabled={saveMutation.isPending || isLoading}
-                    className="rounded-full h-9 px-5 bg-[#2c2c2e] ring-1 ring-inset ring-white/10 text-white font-semibold border-0 hover:bg-[#3a3a3c]"
+                    className="rounded-full h-9 px-5 bg-action ring-1 ring-inset ring-action-border text-action-foreground font-semibold border-0 hover:bg-action-hover"
                   >
                   {saveMutation.isPending ? (
                     <Loader2 className="h-4 w-4 shrink-0 animate-spin" />

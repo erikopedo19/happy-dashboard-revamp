@@ -37,6 +37,12 @@ export default {
 					900: '#751424',
 					950: '#430811',
 				},
+                action: {
+                    DEFAULT: 'hsl(var(--action))',
+                    hover: 'hsl(var(--action-hover))',
+                    foreground: 'hsl(var(--action-foreground))',
+                    border: 'hsl(var(--action-border))',
+                },
 				border: 'hsl(var(--border))',
 				'phone-blue': 'hsl(var(--phone-blue))',
 				'phone-violet': 'hsl(var(--phone-violet))',
