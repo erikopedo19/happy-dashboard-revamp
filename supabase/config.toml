@@ -21,3 +21,5 @@ project_id = "idcifrhzlmxcdihzdtmn"
     verify_jwt = false
 
 
+  [functions.apple-wallet-pass]
+    verify_jwt = false
