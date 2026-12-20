@@ -395,11 +395,20 @@ function NativeShell() {
   );
 }
 
+const IN_PHONE_SHELL = typeof window !== "undefined" && !!(window as any).ReactNativeWebView;
+
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
+  // The phone app already shows its own loader while the page downloads, so a
+  // second one here would only make people wait twice.
+  const [showSplash, setShowSplash] = useState(() => !IN_PHONE_SHELL);
   const [splashLeaving, setSplashLeaving] = useState(false);
 
   useEffect(() => {
+    // Lets the phone app drop its loader the moment the screen is mounted,
+    // instead of waiting for every image and font to finish downloading.
+    if (IN_PHONE_SHELL) {
+      (window as any).ReactNativeWebView?.postMessage(JSON.stringify({ type: "cutzio-ready" }));
+    }
     // Glow blooms in the last stretch of the splash, then the overlay fades
     // away to reveal the content already mounted underneath.
     const t1 = setTimeout(() => setSplashLeaving(true), 1900);

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,7 @@ import {
   Star,
   XCircle,
   CalendarClock,
+  Wallet,
 } from "lucide-react";
 import { format, isBefore, formatDistanceToNowStrict, addMinutes } from "date-fns";
 import { toast } from "@/hooks/use-toast";
@@ -19,6 +21,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { RescheduleFlow } from "@/components/RescheduleFlow";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import { fetchWalletAvailable, isAppleDevice, walletPassUrl } from "@/lib/appleWallet";
 
 type Booking = {
   id: string;
@@ -53,6 +56,13 @@ export default function ManageBooking() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"view" | "reschedule">("view");
   const [busy, setBusy] = useState(false);
+  const appleDevice = useMemo(() => isAppleDevice(), []);
+  const { data: walletReady = false } = useQuery({
+    queryKey: ["apple-wallet-available"],
+    queryFn: fetchWalletAvailable,
+    enabled: appleDevice,
+    staleTime: Infinity,
+  });
   const fetchBooking = async () => {
     if (!token) return;
     setLoading(true);
@@ -235,6 +245,18 @@ export default function ManageBooking() {
             />
             <QuickAction icon={Phone} label="Call" href={booking.business.phone ? `tel:${booking.business.phone}` : undefined} />
           </motion.div>
+        )}
+
+        {!cancelled && !past && mode === "view" && token && walletReady && (
+          <motion.a
+            {...rise(3)}
+            href={walletPassUrl(token)}
+            onClick={() => haptic("light")}
+            className="mt-2.5 flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-black text-[15px] font-semibold text-white ring-1 ring-inset ring-white/15 transition-transform duration-150 active:scale-[0.98]"
+          >
+            <Wallet className="h-5 w-5" aria-hidden />
+            Add to Apple Wallet
+          </motion.a>
         )}
 
         <AnimatePresence mode="wait" initial={false}>

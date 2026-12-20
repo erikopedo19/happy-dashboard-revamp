@@ -47,15 +47,6 @@ const injectPushToken = (token) => `
   true;
 `;
 
-const injectLiveActivityToken = (token) => `
-  window.__CUTZIO_LIVE_ACTIVITY__ = {
-    token: ${JSON.stringify(token)},
-    platform: 'ios_liveactivity_start'
-  };
-  window.dispatchEvent(new Event('cutzio-live-activity-token'));
-  true;
-`;
-
 const urlFromNotification = (response) => {
   const url = response?.notification?.request?.content?.data?.url;
   return typeof url === 'string' && url.startsWith('/') ? `${WEB_APP_URL}${url}` : null;
@@ -74,10 +65,11 @@ const agendaUrlFromDeepLink = (url) => {
   }
 };
 
-// Expo Go can't host expo-widgets or @expo/ui — both are native modules that
-// only exist in a dev/EAS build. Skipping their lazy chunks in Go keeps the
-// app working there instead of throwing on module evaluation.
-const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient';
+// Quick view runs in a browser, where there is no native WebView: the site is
+// shown in a frame there instead.
+const IS_WEB = Platform.OS === 'web';
+// If the page never reports back (slow network), stop covering it anyway.
+const SPLASH_TIMEOUT_MS = 6000;
 
 const IMPACT_STYLES = {
   light: Haptics.ImpactFeedbackStyle.Light,
@@ -153,8 +145,6 @@ export default function App() {
 function Shell() {
   const webView = useRef(null);
   const pushToken = useRef(null);
-  const liveActivityToken = useRef(null);
-  const activityRevertTimeout = useRef(null);
   const canGoBack = useRef(false);
   const booted = useRef(false);
   const splashOpacity = useRef(new Animated.Value(1)).current;
@@ -201,13 +191,13 @@ function Shell() {
     if (pushToken.current) webView.current?.injectJavaScript(injectPushToken(pushToken.current));
   }, []);
 
-  const sendLiveActivityToken = useCallback(() => {
-    if (liveActivityToken.current) {
-      webView.current?.injectJavaScript(injectLiveActivityToken(liveActivityToken.current));
-    }
-  }, []);
+  useEffect(() => {
+    const timer = setTimeout(finishSplash, SPLASH_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [finishSplash]);
 
   useEffect(() => {
+    if (IS_WEB) return undefined;
     getExpoPushToken()
       .then((token) => {
         pushToken.current = token;
@@ -226,29 +216,6 @@ function Shell() {
     });
     return () => sub.remove();
   }, [sendPushToken]);
-
-  useEffect(() => {
-    if (Platform.OS !== 'ios' || IS_EXPO_GO) return undefined;
-
-    let active = true;
-    let subscription;
-    import('expo-widgets')
-      .then(({ addPushToStartTokenListener }) => {
-        if (!active) return;
-        subscription = addPushToStartTokenListener((event) => {
-          const token = event?.activityPushToStartToken;
-          if (!token) return;
-          liveActivityToken.current = token;
-          sendLiveActivityToken();
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-      subscription?.remove?.();
-    };
-  }, [sendLiveActivityToken]);
 
   const routeAgendaDeepLink = useCallback((url) => {
     const agendaUrl = agendaUrlFromDeepLink(url);
@@ -294,41 +261,8 @@ function Shell() {
       sendPushToken();
       return;
     }
-    if (message?.type === 'cutzio-live-activity') {
-      if (Platform.OS !== 'ios' || IS_EXPO_GO) return;
-      try {
-        const activityFactory = (await import('./BookingActivity')).default;
-        const showActivity = async (props) => {
-          const [instance] = activityFactory.getInstances();
-          if (instance) {
-            await instance.update(props);
-          } else {
-            activityFactory.start(props, 'cutzioo://agenda');
-          }
-        };
-
-        if (message.action === 'show' && message.props) {
-          if (activityRevertTimeout.current) {
-            clearTimeout(activityRevertTimeout.current);
-            activityRevertTimeout.current = null;
-          }
-          await showActivity(message.props);
-          if (message.revertTo) {
-            activityRevertTimeout.current = setTimeout(() => {
-              showActivity(message.revertTo).catch(() => {});
-              activityRevertTimeout.current = null;
-            }, 8000);
-          }
-        } else if (message.action === 'end') {
-          if (activityRevertTimeout.current) {
-            clearTimeout(activityRevertTimeout.current);
-            activityRevertTimeout.current = null;
-          }
-          await Promise.all(
-            activityFactory.getInstances().map((instance) => instance.end('immediate')),
-          );
-        }
-      } catch {}
+    if (message?.type === 'cutzio-ready') {
+      finishSplash();
       return;
     }
     const style = message?.type === 'cutzio-haptic'
@@ -351,10 +285,19 @@ function Shell() {
         await Haptics.notificationAsync(NOTIFICATION_STYLES[style]);
       }
     } catch {}
-  }, [sendPushToken]);
+  }, [sendPushToken, finishSplash]);
 
   return (
     <View style={[styles.container, lightTheme && styles.lightSurface, androidInsets]}>
+      {IS_WEB ? (
+        <iframe
+          title="Cutzioo"
+          src={sourceUri}
+          onLoad={finishSplash}
+          allow="geolocation; clipboard-write"
+          style={{ flex: 1, width: '100%', height: '100%', border: 0, backgroundColor: '#0A0A0C' }}
+        />
+      ) : (
       <WebView
         ref={webView}
         source={{ uri: sourceUri }}
@@ -415,7 +358,6 @@ function Shell() {
         onLoadEnd={() => {
           finishSplash();
           sendPushToken();
-          sendLiveActivityToken();
         }}
         onError={() => {
           finishSplash();
@@ -429,9 +371,10 @@ function Shell() {
         }}
         onMessage={handleMessage}
       />
+      )}
       {!splashDone && (
         <Animated.View pointerEvents="none" style={[styles.overlay, { opacity: splashOpacity }]}>
-          <ActivityIndicator color="#FF2D46" />
+          <ActivityIndicator color="#FFFFFF" />
         </Animated.View>
       )}
       {loadError && (
@@ -466,7 +409,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#0A0A0C',
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
@@ -491,7 +438,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF2D46',
+    backgroundColor: '#2C2C2E',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   retryText: {
     color: '#FFFFFF',

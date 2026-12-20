@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     for (const [name, base64] of Object.entries(PASS_IMAGES)) files[name] = decode(base64);
 
     const pkpass = buildPkpass(files, creds, await wwdr());
-    return new Response(pkpass, {
+    return new Response(pkpass as unknown as BodyInit, {
       headers: {
         ...corsHeaders,
         "Content-Type": "application/vnd.apple.pkpass",

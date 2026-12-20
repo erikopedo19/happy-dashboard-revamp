@@ -1,5 +1,11 @@
 # Current work
 
+- [x] Rebuild the Reports "Chair health" poles as flat tap-to-read bars; checked with sample numbers at 320/430px, with and without reduced motion.
+- [x] Phone app loading: one loader instead of two, dropped as soon as the screen is ready; Quick view shows the app instead of an endless spinner (checked).
+- [x] Remove the lock-screen booking widget so the phone app can build; awaiting owner confirmation.
+- [ ] Apple Wallet card on booking pages: built, deployed and 3 tests pass; button stays hidden until the owner adds the Apple pass certificate (secrets APPLE_PASS_P12_BASE64, APPLE_PASS_P12_PASSWORD). Real pass on an iPhone unverified.
+- [ ] Upload the phone app to TestFlight: owner presses Publish -> App Store and connects App Store Connect; publish the website first so the app shows these changes.
+
 - [x] Simplify the Agenda appointment drawer to essentials, remove drawer/button glows, and switch rose action buttons to flat dark Apple-style controls.
 - [x] Verify drawer open/expand/close in isolated fixtures at 320/430/1280px, light/dark and reduced motion; verify actual Pricing and welcome buttons. Three Agenda handle regression tests pass.
 - [ ] Verify updated Agenda drawers with a real signed-in account; blocked by the unavailable external Supabase session.

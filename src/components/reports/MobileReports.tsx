@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowDownRight, ArrowUpRight, ChevronRight, Crown, Download, Minus, Moon, Star, Sun, Sunset,
@@ -244,76 +244,58 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
   );
 }
 
-/* ───────────────────────────── barber poles (activity) ───────────────────────────── */
+/* ───────────────────────────── chair health (activity bars) ───────────────────────────── */
 
 /**
- * Three glass barber poles that fill like liquid to each percentage. Stripes spin
- * (constant linear motion) and a wave rolls across the surface — decoration that only
- * runs while on screen and stops entirely with reduced motion. Tap a pole to focus it.
+ * Three flat bars, one per rate. Each fill is a single block slid up from the bottom
+ * (compositor-only), grown once when the card scrolls into view. Tap a bar to read it.
  */
-function BarberPoles({ poles }: { poles: { label: string; value: number; color: string; sub: string }[] }) {
+function HealthBars({ bars }: { bars: { label: string; value: number; color: string; sub: string }[] }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-40px" });
-  const [seen, setSeen] = useState(false);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
   const [focus, setFocus] = useState(0);
-  useEffect(() => { if (inView) setSeen(true); }, [inView]);
-  const run = inView && !reduce ? "running" : "paused";
-  const f = poles[focus];
+  const f = bars[focus];
 
   return (
-    <Card className="overflow-hidden">
-      <CardTitle color={ACCENT} title="Chair health" aside={<span className="text-[12px] text-white/40">tap a pole</span>} />
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-white/45">{f.label}</p>
-          <p className="text-[34px] font-bold leading-none tracking-tight tabular-nums" style={{ color: f.color }}>
-            <CountUp value={seen ? f.value : 0} format={(n) => String(Math.round(n))} /><span className="text-[18px]">%</span>
-          </p>
-          <p className="mt-1 truncate text-[12px] text-white/40">{f.sub}</p>
-        </div>
+    <Card>
+      <CardTitle color={ACCENT} title="Chair health" aside={<span className="text-[12px] text-white/40">tap a bar</span>} />
+      <div className="mt-3 min-w-0">
+        <p className="text-[13px] font-semibold text-white/45">{f.label}</p>
+        <p className="text-[34px] font-bold leading-none tracking-tight tabular-nums" style={{ color: f.color }}>
+          <CountUp value={inView ? f.value : 0} format={(n) => String(Math.round(n))} /><span className="text-[18px]">%</span>
+        </p>
+        <p className="mt-1 truncate text-[12px] text-white/40">{f.sub}</p>
       </div>
 
-      <div ref={ref} className="mt-5 flex items-end justify-around">
-        {poles.map((p, i) => {
-          const v = Math.max(0, Math.min(100, p.value)) / 100;
+      <div ref={ref} className="mt-5 flex items-end gap-3">
+        {bars.map((b, i) => {
+          const v = Math.max(0, Math.min(100, b.value)) / 100;
           const active = i === focus;
           return (
             <button
-              key={p.label}
+              key={b.label}
               type="button"
-              aria-label={`${p.label} ${p.value}%`}
+              aria-label={`${b.label} ${Math.round(b.value)}%`}
+              aria-pressed={active}
               onClick={() => { if (!active) { haptic("selection"); setFocus(i); } }}
-              className="flex flex-col items-center gap-2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              style={{ transform: active ? "translateY(-6px)" : "none", opacity: active ? 1 : 0.55 }}
+              className="flex min-h-[44px] min-w-0 flex-1 flex-col items-center gap-2"
             >
-              {/* top cap */}
-              <span className="h-3 w-12 rounded-t-[10px] rounded-b-[3px] bg-gradient-to-b from-[#E5E5EA] to-[#8E8E93] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]" />
-              <span className="relative -my-1.5 h-40 w-10 overflow-hidden rounded-[14px] bg-white/[0.06] ring-[0.5px] ring-white/15">
-                {/* liquid */}
-                <motion.span
-                  className="absolute inset-0 block"
-                  initial={{ transform: "translateY(100%)" }}
-                  animate={{ transform: seen ? `translateY(${(1 - v) * 100}%)` : "translateY(100%)" }}
-                  transition={reduce ? { duration: 0 } : { type: "spring", duration: 1.4, bounce: 0.18, delay: 0.1 + i * 0.12 }}
-                >
-                  <span
-                    className="pole-stripes absolute inset-x-0 -top-10 bottom-0"
-                    style={{ backgroundImage: `repeating-linear-gradient(-45deg, ${p.color} 0 10px, rgba(255,255,255,0.92) 10px 20px)`, animationPlayState: run }}
-                  />
-                  <span className="pointer-events-none absolute inset-x-0 -top-[5px] h-[10px] overflow-hidden">
-                    <svg className="pole-wave absolute left-0 top-0 h-full w-[200%]" viewBox="0 0 80 10" preserveAspectRatio="none" style={{ animationPlayState: run }}>
-                      <path d="M0 5 Q10 0 20 5 T40 5 T60 5 T80 5 V10 H0Z" fill={p.color} />
-                    </svg>
-                  </span>
-                </motion.span>
-                {/* glass gloss */}
-                <span className="pointer-events-none absolute inset-y-0 left-[5px] w-[6px] rounded-full bg-white/25 blur-[1px]" />
-                <span className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[inset_-4px_0_8px_rgba(0,0,0,0.35)]" />
+              <span className={cn("text-[13px] font-semibold tabular-nums transition-colors duration-200", active ? "text-white" : "text-white/45")}>
+                {Math.round(b.value)}%
               </span>
-              {/* bottom cap */}
-              <span className="h-3 w-12 rounded-b-[10px] rounded-t-[3px] bg-gradient-to-t from-[#E5E5EA] to-[#8E8E93]" />
-              <span className={cn("mt-1 text-[11.5px] font-semibold transition-colors duration-200", active ? "text-white" : "text-white/50")}>{p.label}</span>
+              <span className={cn("relative mx-auto block h-36 w-12 overflow-hidden rounded-[14px] transition-colors duration-200", active ? "bg-white/[0.12]" : "bg-white/[0.06]")}>
+                <span
+                  className="health-fill absolute inset-0 block rounded-[14px] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+                  style={{
+                    backgroundColor: b.color,
+                    opacity: active ? 1 : 0.45,
+                    transform: `translateY(${inView || reduce ? (1 - Math.max(v, 0.03)) * 100 : 100}%)`,
+                    transitionDelay: reduce ? "0ms" : `${i * 70}ms`,
+                  }}
+                />
+              </span>
+              <span className={cn("w-full truncate text-center text-[12px] font-semibold transition-colors duration-200", active ? "text-white" : "text-white/50")}>{b.label}</span>
             </button>
           );
         })}
@@ -655,7 +637,7 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
 
       <SectionHeader title="Activity" />
       <Reveal>
-        <BarberPoles poles={[
+        <HealthBars bars={[
           { label: "Completed", value: a.completionRate ?? 0, color: ACCENT, sub: `${a.completedAppointments ?? 0} of ${a.totalAppointments ?? 0} bookings` },
           { label: "Returning", value: a.returningRate ?? 0, color: GREEN, sub: `${a.returningCustomers ?? 0} of ${a.totalCustomers ?? 0} clients` },
           { label: "Active days", value: Math.min(100, a.rangeDays ? Math.round(((a.activeDays ?? 0) / a.rangeDays) * 100) : 0), color: BLUE, sub: `${a.activeDays ?? 0} of ${a.rangeDays ?? 0} days` },

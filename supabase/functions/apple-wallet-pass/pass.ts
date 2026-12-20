@@ -42,7 +42,9 @@ export function credentialsFromP12(p12Base64: string, password: string): PassCre
     ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
   ];
   const privateKey = keyBags[0]?.key;
-  const certificate = certBags.map((b) => b.cert).find((c) => c && subjectField(c, "UID", "userId", "0.9.2342.19200300.100.1.1"));
+  const certificate = certBags
+    .map((b: { cert?: forge.pki.Certificate }) => b.cert)
+    .find((c: forge.pki.Certificate | undefined) => !!c && !!subjectField(c, "UID", "userId", "0.9.2342.19200300.100.1.1"));
   if (!privateKey || !certificate) throw new Error("pass_certificate_incomplete");
   const passTypeId = subjectField(certificate, "UID", "userId", "0.9.2342.19200300.100.1.1");
   const teamId = subjectField(certificate, "OU", "organizationalUnitName");

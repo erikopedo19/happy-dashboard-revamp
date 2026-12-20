@@ -2138,15 +2138,6 @@ html.cz-sheet-open::-webkit-scrollbar { display: none; }
   @keyframes rp-heat-fade { from { opacity: 0; } to { opacity: 1; } }
 }
 
-/* Reports "Chair health" barber poles — spinning stripes + rolling liquid surface */
-@keyframes pole-stripes-spin { from { transform: translateY(0); } to { transform: translateY(28.284px); } }
-@keyframes pole-wave-roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.pole-stripes { animation: pole-stripes-spin 1.6s linear infinite; will-change: transform; }
-.pole-wave { animation: pole-wave-roll 2.4s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .pole-stripes, .pole-wave { animation: none; }
-}
-
 /* ───────── Microsite: dark street / spray-paint ───────── */
 .street-site {
   background-color: #0B0B0D;

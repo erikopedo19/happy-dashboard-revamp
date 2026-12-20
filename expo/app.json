@@ -54,13 +54,7 @@
           "color": "#FF2D46"
         }
       ],
-      "expo-status-bar",
-      [
-        "expo-widgets",
-        {
-          "enablePushNotifications": true
-        }
-      ]
+      "expo-status-bar"
     ],
     "web": {
       "favicon": "../public/favicon.png"

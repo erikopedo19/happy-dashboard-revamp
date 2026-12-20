@@ -23,3 +23,4 @@ Booking Link embeds the shared BookingQR controls using the saved public URL; QR
 
 Primary action buttons use shared action tokens rather than brand-accent fills; this keeps dark flat buttons consistent across themes.
 Appointment drawers retain the last appointment during exit and fetch only summary details with a short cache; this avoids abrupt closing and unnecessary history loading.
+Apple Wallet passes are signed server-side from the pass certificate secret, which also supplies the pass type and team; the booking-page button renders only when the function reports it configured, so customers never hit an unsigned pass.
