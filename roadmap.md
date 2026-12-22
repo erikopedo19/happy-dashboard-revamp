@@ -2,8 +2,8 @@
 
 - [x] Rebuild the Reports "Chair health" poles as flat tap-to-read bars; checked with sample numbers at 320/430px, with and without reduced motion.
 - [x] Phone app loading: one loader instead of two, dropped as soon as the screen is ready; Quick view shows the app instead of an endless spinner (checked).
-- [x] Remove the lock-screen booking widget so the phone app can build; awaiting owner confirmation.
-- [ ] Apple Wallet card on booking pages: built, deployed and 3 tests pass; button stays hidden until the owner adds the Apple pass certificate (secrets APPLE_PASS_P12_BASE64, APPLE_PASS_P12_PASSWORD). Real pass on an iPhone unverified.
+- [x] Remove the lock-screen booking widget so the phone app can build; owner confirmed (2026-12-22).
+- [ ] Apple Wallet card on booking pages: built and deployed, button hidden; owner chose to skip for now (2026-12-22). Resumes when they add an Apple pass certificate.
 - [ ] Upload the phone app to TestFlight: owner presses Publish -> App Store and connects App Store Connect; publish the website first so the app shows these changes.
 
 - [x] Simplify the Agenda appointment drawer to essentials, remove drawer/button glows, and switch rose action buttons to flat dark Apple-style controls.
