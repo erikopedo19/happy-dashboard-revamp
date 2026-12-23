@@ -1,8 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Calendar, CalendarPlus, ChevronRight, BarChart3, Settings, MoreHorizontal, Globe, UserCheck, Briefcase, Users, Scissors, Megaphone, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useState } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -39,12 +39,63 @@ const moreItems: MoreItem[] = [
   { label: 'Rent & Staff', icon: Megaphone, path: '/aggelies/manage', isNew: true },
 ];
 
+const FAR = -9999;
+const REACH = 130; // px around the finger or cursor that icons react to
+
+/** One launcher icon: springs up on open, swells near the pointer like the Mac dock, label fades up. */
+const LauncherIcon = ({ item, index, active, pointerX, pointerY, still, onPress, onOpen }: {
+  item: MoreItem; index: number; active: boolean;
+  pointerX: MotionValue<number>; pointerY: MotionValue<number>; still: boolean;
+  onPress: () => void; onOpen: () => void;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const Icon = item.icon;
+  const near = useTransform([pointerX, pointerY], ([x, y]: number[]) => {
+    const box = ref.current?.getBoundingClientRect();
+    if (still || !box || x === FAR) return 0;
+    const distance = Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2));
+    return Math.max(0, 1 - distance / REACH);
+  });
+  const swell = useSpring(useTransform(near, [0, 1], [1, 1.28]), { stiffness: 420, damping: 26, mass: 0.5 });
+  const lift = useSpring(useTransform(near, [0, 1], [0, -6]), { stiffness: 420, damping: 26, mass: 0.5 });
+  const delay = still ? 0 : 0.06 + index * 0.04;
+
+  return (
+    <div ref={ref}>
+      <Button variant="ghost"
+        aria-current={active ? 'page' : undefined}
+        onPointerDown={onPress}
+        onClick={onOpen}
+        className="h-auto min-h-24 w-full flex-col gap-2 rounded-2xl px-1 py-2 tracking-normal hover:bg-transparent">
+        <motion.span
+          initial={still ? false : { opacity: 0, y: 26, scale: 0.5 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={still ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 22, delay }}>
+          <motion.span style={{ scale: swell, y: lift, transformOrigin: '50% 100%' }}
+            className={cn('grid h-14 w-14 place-items-center rounded-2xl border', active ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-muted text-foreground')}>
+            <Icon className="!h-6 !w-6" />
+          </motion.span>
+        </motion.span>
+        <motion.span
+          initial={still ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={still ? { duration: 0 } : { duration: 0.28, ease: 'easeOut', delay: delay + 0.12 }}
+          className="w-full whitespace-normal text-center text-xs leading-4">{item.label}</motion.span>
+      </Button>
+    </div>
+  );
+};
+
 const MoreOverlay = ({ open, onClose, items, showBooking }: { open: boolean; onClose: () => void; items: MoreItem[]; showBooking: boolean }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const reduceMotion = useReducedMotion();
+  const pointerX = useMotionValue(FAR);
+  const pointerY = useMotionValue(FAR);
+  const track = (e: React.PointerEvent) => { pointerX.set(e.clientX); pointerY.set(e.clientY); };
+  const release = () => { pointerX.set(FAR); pointerY.set(FAR); };
 
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
@@ -56,31 +107,27 @@ const MoreOverlay = ({ open, onClose, items, showBooking }: { open: boolean; onC
         >
           <div aria-hidden className="mx-auto mb-5 h-1 w-9 rounded-full bg-muted-foreground/30" />
           <div className="mb-6 flex items-center justify-between">
-            <DialogTitle className="text-2xl tracking-normal">Your workspace</DialogTitle>
+            <DialogTitle asChild>
+              <motion.h2 className="text-2xl font-semibold tracking-normal"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.28, ease: 'easeOut' }}>Your workspace</motion.h2>
+            </DialogTitle>
             <DialogClose asChild>
               <Button variant="ghost" size="icon" aria-label="Close menu" className="rounded-full bg-muted"><X /></Button>
             </DialogClose>
           </div>
-          <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+          <div
+            className="grid touch-pan-y grid-cols-3 gap-x-3 gap-y-5"
+            onPointerDown={track} onPointerMove={track}
+            onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
+          >
             {items.map((item, i) => {
-              const Icon = item.icon;
               const active = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
               return (
-                <motion.div key={item.path}
-                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: reduceMotion ? 0 : i * 0.035 }}>
-                  <Button variant="ghost"
-                    aria-current={active ? 'page' : undefined}
-                    onPointerDown={() => prefetchRouteData(queryClient, item.path, user?.id)}
-                    onClick={() => { haptic('selection'); onClose(); navigate(item.path); }}
-                    className="h-auto min-h-24 w-full flex-col gap-2 rounded-2xl px-1 py-2 tracking-normal hover:bg-muted">
-                    <span className={cn('grid h-14 w-14 place-items-center rounded-2xl border', active ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-muted text-foreground')}>
-                      <Icon className="!h-6 !w-6" />
-                    </span>
-                    <span className="w-full whitespace-normal text-center text-xs leading-4">{item.label}</span>
-                  </Button>
-                </motion.div>
+                <LauncherIcon key={item.path} item={item} index={i} active={active}
+                  pointerX={pointerX} pointerY={pointerY} still={!!reduceMotion}
+                  onPress={() => prefetchRouteData(queryClient, item.path, user?.id)}
+                  onOpen={() => { haptic('selection'); onClose(); navigate(item.path); }} />
               );
             })}
           </div>

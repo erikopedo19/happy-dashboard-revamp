@@ -7,7 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { StreakCelebrationView, type StreakDay } from "./StreakCelebrationView";
 
-const REVIEW_ANNOUNCEMENT_KEY = "cutzio:review-announcement-shown";
 
 function useStreakInfo() {
   const { user } = useAuth();
@@ -108,7 +107,6 @@ export function StreakCelebration() {
     if (!user || !info || info.streak < 1 || isOff()) return;
     // Don't stack on top of the welcome tour or the reviews announcement.
     if (sessionStorage.getItem("cutzio:welcome-tour-shown")) return;
-    if (!localStorage.getItem(REVIEW_ANNOUNCEMENT_KEY)) return;
     const today = format(new Date(), "yyyy-MM-dd");
     if (localStorage.getItem(lastKey) === today) return;
     const t = window.setTimeout(() => {

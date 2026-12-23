@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BellRing,
   CalendarDays,
   CalendarPlus,
   Check,
@@ -18,7 +17,6 @@ import {
   UsersRound,
   Zap,
 } from "lucide-react";
-import { ReviewAnnouncement } from "@/components/ReviewAnnouncement";
 import { StreakCelebration } from "@/components/streak/StreakCelebration";
 import { NextBookingsCard } from "@/components/NextBookingsCard";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -29,8 +27,6 @@ import { useBookingLimit } from "@/hooks/use-booking-limit";
 import { haptic } from "@/lib/haptics";
 import { publicBookingUrl } from "@/lib/bookingUrl";
 import { shareLink as shareSheet } from "@/lib/share";
-import { isNative } from "@/lib/native";
-import { enableBookingPush, isBookingPushEnabled, pushSupported } from "@/lib/push";
 import { cn } from "@/lib/utils";
 
 type DashboardMetrics = {
@@ -116,7 +112,6 @@ export function MobileDashboardIOS() {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [goal, setGoal] = useState(() => Number(localStorage.getItem(GOAL_KEY)) || 300);
   const [editingGoal, setEditingGoal] = useState(false);
-  const [alertsOn, setAlertsOn] = useState(true);
   const bookingLimit = useBookingLimit();
   const today = format(new Date(), "yyyy-MM-dd");
   const nowMinutes = useNowMinutes();
@@ -167,12 +162,6 @@ export function MobileDashboardIOS() {
     setAvatarFailed(false);
   }, [profile?.avatar_url]);
 
-  // Native shells register push themselves; only prompt browsers that can subscribe.
-  useEffect(() => {
-    if (isNative() || window.ReactNativeWebView || !pushSupported()) return;
-    void isBookingPushEnabled().then(setAlertsOn);
-  }, []);
-
   const money = useMemo(() => {
     try {
       return new Intl.NumberFormat(undefined, { style: "currency", currency: profile?.currency || "EUR", maximumFractionDigits: 0 });
@@ -211,18 +200,6 @@ export function MobileDashboardIOS() {
     if (result === "copied") toast({ title: "Booking link copied" });
   };
 
-  const turnOnAlerts = async () => {
-    haptic("light");
-    const result = await enableBookingPush();
-    if (result.ok) {
-      setAlertsOn(true);
-      haptic("success");
-      toast({ title: "Booking alerts on", description: "You'll be notified about new and cancelled bookings." });
-    } else {
-      toast({ title: "Couldn't enable alerts", description: result.reason, variant: "destructive" });
-    }
-  };
-
   const saveGoal = (value: number) => {
     const next = Math.max(10, Math.round(value));
     setGoal(next);
@@ -248,23 +225,25 @@ export function MobileDashboardIOS() {
   const closeMin = hoursCfg?.end_hour ? minutesOf(hoursCfg.end_hour) : 19 * 60;
   const isOpenNow = nowMinutes >= openMin && nowMinutes < closeMin;
   const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  const greeting = (() => {
-    const h = Math.floor(nowMinutes / 60);
-    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  })();
   const returningPct = metrics.new_customers_30d + metrics.returning_customers_30d
     ? Math.round((metrics.returning_customers_30d / (metrics.new_customers_30d + metrics.returning_customers_30d)) * 100)
     : 0;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#F4F4F6] text-[#111113] dark:bg-black dark:text-white">
-      <header className="relative z-20 shrink-0 bg-[#F4F4F6] px-5 pb-2 pt-5 dark:bg-black">
+    <div className="relative flex h-full flex-col overflow-hidden bg-[#F4F4F6] text-[#111113] dark:bg-black dark:text-white">
+      <div aria-hidden className="dash-sweep pointer-events-none absolute inset-x-0 top-0 z-0 h-64" />
+      <header className="relative z-20 shrink-0 px-5 pb-3 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className={cn("h-2 w-2 shrink-0 rounded-full", isOpenNow ? "bg-[#30D158]" : "bg-[#8E8E93]")} />
-            <p className="truncate text-[13px] font-semibold text-[#8E8E93]">
-              {format(new Date(), "EEE d MMM")} · {isOpenNow ? `Open until ${hhmm(closeMin)}` : nowMinutes < openMin ? `Opens ${hhmm(openMin)}` : "Closed"}
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-[#6E6E73] dark:text-[#A1A1A6]">
+              <span
+                role="img"
+                aria-label={isOpenNow ? "Open now" : "Closed now"}
+                className={cn("h-2 w-2 shrink-0 rounded-full", isOpenNow ? "bg-[#30D158]" : "bg-[#8E8E93]")}
+              />
+              {format(new Date(), "EEE d MMM")}
             </p>
+            <h1 className="mt-0.5 truncate text-[28px] font-bold leading-[1.15] tracking-[-0.03em]">{displayName}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
@@ -284,14 +263,8 @@ export function MobileDashboardIOS() {
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-[#F4F4F6] to-transparent dark:from-black" />
-        <main className="h-full overflow-y-auto overscroll-contain px-4 pb-32 pt-1">
-          <div className="px-1 pb-4">
-            <p className="text-[15px] font-medium text-[#8E8E93]">{greeting},</p>
-            <h1 className="truncate text-[32px] font-bold leading-[1.1] tracking-[-0.04em]">{displayName}</h1>
-          </div>
-          <ReviewAnnouncement />
+      <div className="relative z-10 min-h-0 flex-1">
+        <main className="dash-scroll h-full overflow-y-auto overscroll-contain px-4 pb-32 pt-3">
           <StreakCelebration />
 
           <motion.div className="space-y-5" variants={revealParent} initial="hidden" animate="show">
@@ -305,8 +278,7 @@ export function MobileDashboardIOS() {
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { haptic("light"); navigate("/agenda"); }}
-                className="flex h-[54px] flex-1 items-center justify-center gap-2 rounded-[18px] text-[15px] font-semibold text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.3)]"
-                style={{ background: "linear-gradient(180deg,#FF5A6E 0%,#FF2D46 55%,#E0152F 100%)" }}
+                className="flex h-[54px] flex-1 items-center justify-center gap-2 rounded-[18px] bg-action text-[15px] font-semibold text-action-foreground ring-1 ring-inset ring-action-border"
               >
                 <CalendarPlus className="h-[18px] w-[18px]" /> New booking
               </motion.button>
@@ -314,19 +286,6 @@ export function MobileDashboardIOS() {
               <IconAction icon={Scissors} label="Services" onClick={() => navigate("/services")} />
               <IconAction icon={UsersRound} label="Clients" onClick={() => navigate("/customers")} />
             </motion.section>
-
-            {!alertsOn && (
-              <motion.button
-                type="button"
-                variants={revealItem}
-                onClick={turnOnAlerts}
-                className="flex w-full items-center gap-3 rounded-[20px] border border-dashed border-black/10 px-4 py-3 text-left transition active:bg-black/[0.03] dark:border-white/15 dark:active:bg-white/[0.04]"
-              >
-                <BellRing className="h-[18px] w-[18px] shrink-0 text-[#FF5A6E]" />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">Turn on booking alerts</span>
-                <ChevronRight className="h-4 w-4 text-[#8E8E93]" />
-              </motion.button>
-            )}
 
             {/* Today — numbers + day track */}
             <motion.section variants={revealItem} className={PANEL}>

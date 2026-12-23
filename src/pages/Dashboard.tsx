@@ -3,7 +3,6 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { DashboardContent } from "@/components/DashboardContent";
 import { MobileDashboardIOS } from "@/components/MobileDashboardIOS";
-import { ReviewAnnouncement } from "@/components/ReviewAnnouncement";
 import { UpgradeDrawer } from "@/components/UpgradeDrawer";
 import { SubscriptionReminderDrawer } from "@/components/SubscriptionReminderDrawer";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -83,7 +82,7 @@ const Dashboard = () => {
         <main className="relative flex-1 bg-[#0A0A0C] text-white flex flex-col overflow-hidden">
       {/* Ambient aurora glow at the top — visible for the first minute */}
       <AnimatePresence>
-        {showAurora && (
+        {showAurora && !isMobile && (
           <motion.div
             aria-hidden
             initial={{ opacity: 0 }}
@@ -249,7 +248,6 @@ function MobileDashboard() {
 
 
       <div className="flex-1 overflow-y-auto px-5 space-y-4 pb-32">
-        <ReviewAnnouncement />
 
         {/* Today hero */}
         <motion.section
