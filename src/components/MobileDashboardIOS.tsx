@@ -28,6 +28,7 @@ import { haptic } from "@/lib/haptics";
 import { publicBookingUrl } from "@/lib/bookingUrl";
 import { shareLink as shareSheet } from "@/lib/share";
 import { cn } from "@/lib/utils";
+import { cssColor } from "@/lib/serviceColor";
 
 type DashboardMetrics = {
   today_bookings: number;
@@ -55,7 +56,7 @@ type TodayAppointment = {
   status: string | null;
   price: number | null;
   customer: { name: string; phone: string | null } | null;
-  service: { name: string; price: number | null; duration: number | null } | null;
+  service: { name: string; price: number | null; duration: number | null; color: string | null } | null;
 };
 
 const EMPTY_METRICS: DashboardMetrics = {
@@ -147,7 +148,7 @@ export function MobileDashboardIOS() {
       if (!user) return [];
       const { data, error } = await supabase
         .from("appointments")
-        .select("id, appointment_time, status, price, customer:customers(name, phone), service:services(name, price, duration)")
+        .select("id, appointment_time, status, price, customer:customers(name, phone), service:services(name, price, duration, color)")
         .eq("user_id", user.id)
         .eq("appointment_date", today)
         .or("status.is.null,status.neq.cancelled")
@@ -304,6 +305,7 @@ export function MobileDashboardIOS() {
                   start: minutesOf(a.appointment_time),
                   end: minutesOf(a.appointment_time) + (a.service?.duration || 30),
                   done: a.status === "completed",
+                  color: cssColor(a.service?.color, "#8E8E93"),
                 }))}
                 label={hhmm}
               />
@@ -370,17 +372,18 @@ export function MobileDashboardIOS() {
                   <p className="mt-1 text-[13px] text-[#8E8E93]">Share your link — new bookings land here.</p>
                 </div>
               ) : (
-                <ol className="relative mt-4">
-                  <span aria-hidden className="absolute bottom-3 left-[5px] top-3 w-px bg-black/[0.08] dark:bg-white/[0.1]" />
+                <ol className="mt-4 space-y-1.5">
                   {appointments.slice(0, 8).map((a) => {
                     const done = a.status === "completed";
                     const isNext = a.id === upNext?.id;
+                    const tint = `color-mix(in srgb, ${cssColor(a.service?.color, "#8E8E93")} ${done ? 9 : 20}%, transparent)`;
                     return (
                       <li key={a.id}>
                         <button
                           type="button"
                           onClick={() => navigate("/agenda")}
-                          className="relative flex w-full items-center gap-4 py-2.5 text-left"
+                          className="relative flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-2.5 text-left transition-transform active:scale-[0.985]"
+                          style={{ backgroundColor: tint }}
                         >
                           <span
                             className={cn(
@@ -529,7 +532,7 @@ function DayTrack({
   openMin: number;
   closeMin: number;
   nowMin: number;
-  items: Array<{ id: string; start: number; end: number; done: boolean }>;
+  items: Array<{ id: string; start: number; end: number; done: boolean; color: string }>;
   label: (m: number) => string;
 }) {
   const span = Math.max(closeMin - openMin, 60);
@@ -547,8 +550,8 @@ function DayTrack({
             initial={{ opacity: 0, scaleY: 0.4 }}
             animate={{ opacity: 1, scaleY: 1 }}
             transition={{ delay: 0.15 + i * 0.05, type: "spring", stiffness: 320, damping: 26 }}
-            className={cn("absolute inset-y-1.5 rounded-[7px]", it.done ? "bg-[#30D158]/80" : "bg-[#111113] dark:bg-white")}
-            style={{ left: pct(it.start), width: `max(6px, calc(${pct(it.end)} - ${pct(it.start)} - 2px))` }}
+            className={cn("absolute inset-y-1.5 rounded-[7px]", it.done && "opacity-45")}
+            style={{ backgroundColor: it.color, left: pct(it.start), width: `max(6px, calc(${pct(it.end)} - ${pct(it.start)} - 2px))` }}
           />
         ))}
         {showNow && (

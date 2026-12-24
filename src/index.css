@@ -49,21 +49,22 @@ html.is-native .phone-dock {
 }
 /* Dashboard: soft rainbow wash that sweeps in towards the right */
 .dash-sweep {
-  opacity: 0.5;
+  opacity: 0.28;
   background: linear-gradient(
     100deg,
     transparent 0%,
-    hsl(var(--primary) / 0.45) 30%,
-    hsl(var(--phone-violet) / 0.5) 50%,
-    hsl(var(--phone-blue) / 0.5) 68%,
-    hsl(var(--success) / 0.45) 84%,
-    hsl(var(--warning) / 0.5) 100%
+    hsl(var(--primary) / 0.3) 34%,
+    hsl(var(--phone-violet) / 0.32) 52%,
+    hsl(var(--phone-blue) / 0.32) 70%,
+    hsl(var(--success) / 0.28) 86%,
+    hsl(var(--warning) / 0.3) 100%
   );
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  filter: blur(28px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 100%);
   animation: dash-sweep-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.dark .dash-sweep { opacity: 0.55; }
+.dark .dash-sweep { opacity: 0.3; }
 @keyframes dash-sweep-in {
   from { opacity: 0; transform: translateX(-45%); }
 }
