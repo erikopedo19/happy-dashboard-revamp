@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback, type CSSProperties } from "react";
 import { colorToRgba, cssColor } from "@/lib/serviceColor";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, startOfWeek, addDays, isSameDay, addMinutes, parseISO } from "date-fns";
@@ -1005,6 +1005,17 @@ export const LiquidGlassAgenda = ({
   };
 
   // Completion percentage for the day
+  // The next appointment still to come today gets a light tracing its edge.
+  const nextUpId = useMemo(() => {
+    if (!isSameDay(selectedDay, nowTick)) return null;
+    const nowMin = nowTick.getHours() * 60 + nowTick.getMinutes();
+    const next = dayAppointments
+      .filter((a) => a.status !== 'cancelled' && a.status !== 'completed')
+      .map((a) => { const [h, m] = a.appointment_time.split(':').map(Number); return { id: a.id, min: h * 60 + m }; })
+      .filter((a) => a.min > nowMin)
+      .sort((x, y) => x.min - y.min)[0];
+    return next?.id ?? null;
+  }, [dayAppointments, selectedDay, nowTick]);
   const completedCount = dayAppointments.filter(a => a.status === 'completed').length;
   const totalCount = dayAppointments.length;
   const completionPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -1804,13 +1815,21 @@ export const LiquidGlassAgenda = ({
                             background: isCancelled
                               ? (isDark ? "rgba(120,120,128,0.08)" : "rgba(120,120,128,0.05)")
                               : isMobile
-                                ? `linear-gradient(${colorToRgba(serviceColor, isDark ? 0.3 : 0.2)}, ${colorToRgba(serviceColor, isDark ? 0.3 : 0.2)}), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
+                                ? `linear-gradient(90deg, ${colorToRgba(serviceColor, isDark ? 0.42 : 0.3)} 0%, ${colorToRgba(serviceColor, isDark ? 0.16 : 0.1)} 60%, ${colorToRgba(serviceColor, isDark ? 0.05 : 0.03)} 100%), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
                                 : getGlassGradient(serviceColor, isDark),
-                            ...(isMobile && !isCancelled ? { borderColor: colorToRgba(serviceColor, isDark ? 0.4 : 0.3) } : {}),
+                            ...(isMobile && !isCancelled ? { borderColor: colorToRgba(serviceColor, isDark ? 0.28 : 0.22) } : {}),
                             backdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                             WebkitBackdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                           }}
                         >
+                          {isMobile && apt.id === nextUpId && (
+                            <span
+                              aria-hidden
+                              data-testid="next-up-trace"
+                              className="apt-trace"
+                              style={{ "--trace-color": serviceColor } as CSSProperties}
+                            />
+                          )}
                           {!isCancelled && !isMobile && (
                             <span
                               aria-hidden

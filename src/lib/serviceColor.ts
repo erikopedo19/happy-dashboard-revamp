@@ -33,6 +33,10 @@ export function colorToRgba(color: string, opacity: number): string {
   if (raw.includes('yellow')) return `rgba(234, 179, 8, ${opacity})`;
   if (raw.includes('indigo')) return `rgba(99, 102, 241, ${opacity})`;
   if (raw.includes('black')) return `rgba(120, 120, 120, ${opacity})`;
+  // Any other colour the browser understands (CSS names such as "violet", oklch(), ...) keeps its own hue.
+  if (typeof CSS !== 'undefined' && CSS.supports?.('color', raw)) {
+    return `color-mix(in srgb, ${raw} ${Math.round(opacity * 100)}%, transparent)`;
+  }
   return `rgba(100, 200, 150, ${opacity})`;
 }
 
