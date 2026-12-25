@@ -1804,8 +1804,9 @@ export const LiquidGlassAgenda = ({
                             background: isCancelled
                               ? (isDark ? "rgba(120,120,128,0.08)" : "rgba(120,120,128,0.05)")
                               : isMobile
-                                ? `linear-gradient(90deg, ${colorToRgba(serviceColor, isDark ? 0.16 : 0.1)} 0%, ${colorToRgba(serviceColor, 0)} 55%), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
+                                ? `linear-gradient(${colorToRgba(serviceColor, isDark ? 0.3 : 0.2)}, ${colorToRgba(serviceColor, isDark ? 0.3 : 0.2)}), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
                                 : getGlassGradient(serviceColor, isDark),
+                            ...(isMobile && !isCancelled ? { borderColor: colorToRgba(serviceColor, isDark ? 0.4 : 0.3) } : {}),
                             backdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                             WebkitBackdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                           }}
@@ -1865,7 +1866,7 @@ export const LiquidGlassAgenda = ({
                                     <span className="truncate">{apt.service.name}</span>
                                   </p>
                                   <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                                    <span className={cn("truncate text-[11.5px] font-semibold", status === "In progress" ? "text-[#30D158]" : isDark ? "text-white/40" : "text-gray-400")}>
+                                    <span className={cn("truncate text-[11.5px] font-semibold", status === "In progress" ? "text-[#30D158]" : isDark ? "text-white/60" : "text-gray-500")}>
                                       {status}
                                     </span>
                                     <span className={cn("flex shrink-0 items-center gap-1 text-[11.5px] font-medium tabular-nums", isDark ? "text-white/55" : "text-gray-500")}>

@@ -18,6 +18,10 @@ export function colorToRgba(color: string, opacity: number): string {
       }
     }
   }
+  // rgb()/rgba() — what cssColor returns for legacy class names such as "bg-purple-500"
+  const rgb = raw.match(/^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/);
+  if (rgb) return `rgba(${Math.round(+rgb[1])}, ${Math.round(+rgb[2])}, ${Math.round(+rgb[3])}, ${opacity})`;
+  if (raw.startsWith('hsl')) return `color-mix(in srgb, ${raw} ${Math.round(opacity * 100)}%, transparent)`;
   // For tailwind bg classes and common names
   if (raw.includes('blue')) return `rgba(59, 130, 246, ${opacity})`;
   if (raw.includes('green')) return `rgba(34, 197, 94, ${opacity})`;
