@@ -1815,9 +1815,9 @@ export const LiquidGlassAgenda = ({
                             background: isCancelled
                               ? (isDark ? "rgba(120,120,128,0.08)" : "rgba(120,120,128,0.05)")
                               : isMobile
-                                ? `radial-gradient(circle 150px at 0% 50%, ${colorToRgba(serviceColor, isDark ? 0.26 : 0.2)} 0%, ${colorToRgba(serviceColor, isDark ? 0.1 : 0.07)} 55%, ${colorToRgba(serviceColor, 0)} 100%), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
+                                ? `radial-gradient(circle 52px at 24px 50%, ${colorToRgba(serviceColor, isDark ? 0.18 : 0.14)} 0%, ${colorToRgba(serviceColor, isDark ? 0.08 : 0.06)} 50%, ${colorToRgba(serviceColor, 0)} 100%), ${isDark ? "#1C1C1E" : "#FFFFFF"}`
                                 : getGlassGradient(serviceColor, isDark),
-                            ...(isMobile && !isCancelled ? { borderColor: colorToRgba(serviceColor, isDark ? 0.18 : 0.16) } : {}),
+                            ...(isMobile && !isCancelled ? { borderColor: colorToRgba(serviceColor, isDark ? 0.12 : 0.1) } : {}),
                             backdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                             WebkitBackdropFilter: isCancelled || isMobile ? "none" : "blur(40px) saturate(180%)",
                           }}
