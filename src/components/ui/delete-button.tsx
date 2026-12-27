@@ -4,7 +4,8 @@ import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotionPreference } from "devignerui/hooks";
 import { cn } from "@/lib/utils";
-import { IconSpinner } from "@devigner-ui/icons";
+// One file per icon: the package index pulls in every icon it ships.
+import { IconSpinner } from "@devigner-ui/icons/Spinner";
 import { SPRING_LAYOUT, SPRING_PRESS, SPRING_SWAP } from "devignerui/motion";
 import { useControllableState } from "devignerui/hooks";
 

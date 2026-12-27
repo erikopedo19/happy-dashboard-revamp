@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  IconCheckCircle,
-  IconCloseCircle,
-  IconCopy,
-  IconSpinner,
-} from "@devigner-ui/icons";
+// One file per icon: the package index pulls in every icon it ships.
+import { IconCheckCircle } from "@devigner-ui/icons/CheckCircle";
+import { IconCloseCircle } from "@devigner-ui/icons/CloseCircle";
+import { IconCopy } from "@devigner-ui/icons/Copy";
+import { IconSpinner } from "@devigner-ui/icons/Spinner";
 import { cn } from "@/lib/utils";
 import { useReducedMotionPreference } from "devignerui/hooks";
 import { SPRING_LAYOUT, SPRING_PRESS, SPRING_SWAP } from "devignerui/motion";

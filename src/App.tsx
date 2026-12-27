@@ -411,8 +411,8 @@ function App() {
     }
     // Glow blooms in the last stretch of the splash, then the overlay fades
     // away to reveal the content already mounted underneath.
-    const t1 = setTimeout(() => setSplashLeaving(true), 1900);
-    const t2 = setTimeout(() => setShowSplash(false), 2400);
+    const t1 = setTimeout(() => setSplashLeaving(true), 650);
+    const t2 = setTimeout(() => setShowSplash(false), 1100);
     // Splash is the perfect idle window — warm every route chunk now instead
     // of waiting for requestIdleCallback after first paint.
     PRELOAD.forEach((load) => { load().catch(() => {}); });

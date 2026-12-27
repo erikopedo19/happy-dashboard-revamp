@@ -6,7 +6,8 @@ import { useReducedMotionPreference } from "devignerui/hooks";
 import { cn } from "@/lib/utils";
 import { EASE_OUT, SPRING_PRESS } from "devignerui/motion";
 import { useControllableState } from "devignerui/hooks";
-import { IconBarChart } from "@devigner-ui/icons";
+// One file per icon: the package index pulls in every icon it ships.
+import { IconBarChart } from "@devigner-ui/icons/BarChart";
 
 // A stat card whose bar chart is the interactive part: one bar is open at a
 // time, hatched instead of solid, with the tooltip riding on top of it. The

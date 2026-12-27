@@ -563,23 +563,22 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
     const stepIndex = ["datetime", "details", "success"].indexOf(step);
     const stepTitle = step === "datetime" ? "Pick a slot" : step === "details" ? "Client details" : "Confirmed";
     const slotPeriods = [
-      { key: "morning", label: "Morning", color: "#FFB020", slots: availableTimeSlots.filter((t) => Number(t.slice(0, 2)) < 12) },
-      { key: "afternoon", label: "Afternoon", color: "#FF5A6E", slots: availableTimeSlots.filter((t) => { const h = Number(t.slice(0, 2)); return h >= 12 && h < 17; }) },
-      { key: "evening", label: "Evening", color: "#8B5CF6", slots: availableTimeSlots.filter((t) => Number(t.slice(0, 2)) >= 17) },
+      { key: "morning", label: "Morning", slots: availableTimeSlots.filter((t) => Number(t.slice(0, 2)) < 12) },
+      { key: "afternoon", label: "Afternoon", slots: availableTimeSlots.filter((t) => { const h = Number(t.slice(0, 2)); return h >= 12 && h < 17; }) },
+      { key: "evening", label: "Evening", slots: availableTimeSlots.filter((t) => Number(t.slice(0, 2)) >= 17) },
     ].filter((p) => p.slots.length > 0);
-    const selectedPeriodColor = selectedTimeSlot
-      ? (Number(selectedTimeSlot.slice(0, 2)) < 12 ? "#FFB020" : Number(selectedTimeSlot.slice(0, 2)) < 17 ? "#FF5A6E" : "#8B5CF6")
-      : "#FF2D46";
-    const inputCls = "w-full h-[54px] px-4 bg-white/[0.04] border border-white/[0.08] rounded-[16px] focus:border-[#FF2D46]/60 focus:bg-white/[0.06] focus:outline-none transition text-[15px] text-white placeholder:text-white/30";
-    const sectionLabel = "text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40";
-    const primaryBtn = "w-full min-h-[56px] px-6 rounded-full font-semibold text-[15px] text-white transition-all flex items-center justify-center gap-2 active:scale-[0.98]";
+    const inputCls = "w-full h-[50px] px-4 bg-white/[0.07] border border-transparent rounded-[14px] focus:border-white/25 focus:outline-none transition-colors text-[16px] text-white placeholder:text-white/30";
+    const sectionLabel = "text-[13px] font-medium text-white/50";
+    const primaryBtn = "w-full min-h-[50px] px-6 rounded-[14px] font-semibold text-[16px] text-white transition-[transform,background-color,color] duration-200 flex items-center justify-center gap-2 active:scale-[0.98]";
     const primaryOn = "bg-action ring-1 ring-inset ring-action-border";
-    const primaryOff = "bg-white/[0.08] text-white/40 cursor-not-allowed";
-    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 border-t border-white/[0.06] bg-[#0B0B0D] px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]";
+    const primaryOff = "bg-white/[0.04] text-white/30 cursor-not-allowed";
+    const card = "rounded-[16px] bg-white/[0.06]";
+    const roundBtn = "h-9 w-9 rounded-full bg-white/[0.08] text-white/80 flex items-center justify-center active:scale-90 transition-transform";
+    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 bg-[#1C1C1E] px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]";
 
     return (
       <BottomDrawer open={isOpen} onOpenChange={(v) => (!v ? handleClose() : null)}>
-        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#0B0B0D] dark:bg-[#0B0B0D] border-white/[0.08] rounded-t-[32px] p-0 overflow-hidden shadow-none">
+        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#1C1C1E] dark:bg-[#1C1C1E] border-white/[0.08] rounded-t-[28px] p-0 overflow-hidden shadow-none">
           <BottomDrawerTitle className="sr-only">Book Appointment</BottomDrawerTitle>
           <BottomDrawerDescription className="sr-only">Select a service, stylist, date and time to book an appointment.</BottomDrawerDescription>
 
@@ -588,54 +587,36 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
             className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-6"
           >
             {/* Sticky header with step progress */}
-            <div className="sticky top-0 z-30 bg-[#0B0B0D] border-b border-white/[0.06]">
-              <div className="px-4 pt-2 pb-2.5 flex items-center justify-between gap-3">
+            <div className="sticky top-0 z-30 bg-[#1C1C1E]">
+              <div className="px-4 pt-2 pb-3 flex items-center justify-between gap-3">
                 <button
                   onClick={step === "details" ? () => setStep("datetime") : handleClose}
-                  className="h-9 w-9 rounded-full bg-white/[0.07] border border-white/[0.08] text-white/80 flex items-center justify-center active:scale-90 transition"
+                  className={roundBtn}
                   aria-label={step === "details" ? "Back" : "Close"}
                 >
                   {step === "details" ? <ChevronLeft className="h-4 w-4" /> : <X className="h-4 w-4" />}
                 </button>
                 <div className="min-w-0 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
-                    Step {Math.min(stepIndex + 1, 3)} of 3
-                  </p>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.p
-                      key={stepTitle}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-[15px] font-semibold text-white tracking-tight"
-                    >
-                      {stepTitle}
-                    </motion.p>
-                  </AnimatePresence>
+                  <p className="text-[17px] font-semibold text-white tracking-tight">{stepTitle}</p>
+                  <div className="mt-1.5 flex items-center justify-center gap-1.5" aria-hidden>
+                    {[0, 1, 2].map((idx) => (
+                      <span
+                        key={idx}
+                        className={cn(
+                          "h-1.5 rounded-full transition-all duration-300 ease-out",
+                          stepIndex === idx ? "w-4 bg-white" : "w-1.5 bg-white/20"
+                        )}
+                      />
+                    ))}
+                  </div>
                 </div>
                 <button
                   onClick={handleClose}
-                  className={cn(
-                    "h-9 w-9 rounded-full bg-white/[0.07] border border-white/[0.08] text-white/80 flex items-center justify-center active:scale-90 transition",
-                    step !== "details" && "invisible"
-                  )}
+                  className={cn(roundBtn, step !== "details" && "invisible")}
                   aria-label="Close"
                 >
-                  {step === "details" ? "Back" : "Cancel"}
+                  <X className="h-4 w-4" />
                 </button>
-              </div>
-              <div className="px-4 pb-3 flex items-center gap-1.5">
-                {[0, 1, 2].map((idx) => (
-                  <div key={idx} className="h-1 flex-1 rounded-full bg-white/[0.07] overflow-hidden">
-                    <motion.div
-                      initial={false}
-                      animate={{ width: stepIndex >= idx ? "100%" : "0%" }}
-                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#FF8FA3] via-[#FF5A6E] to-[#E0152F]"
-                    />
-                  </div>
-                ))}
               </div>
             </div>
 
@@ -644,11 +625,10 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
               <motion.div
                 layout
                 transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-transparent p-4"
+                className={cn(card, "relative overflow-hidden p-4")}
               >
-                <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#FF2D46]/20 blur-3xl" />
                 <div className="relative flex items-center gap-3">
-                  <div className="h-12 w-12 shrink-0 rounded-[16px] overflow-hidden ring-1 ring-white/10 bg-white/[0.06]">
+                  <div className="h-11 w-11 shrink-0 rounded-full overflow-hidden bg-white/[0.08]">
                     <img
                       src={profile?.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.full_name || 'user'}`}
                       alt={profile?.full_name || 'User'}
@@ -662,23 +642,19 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                     </h2>
                   </div>
                   {selectedService && (
-                    <p className="shrink-0 text-[22px] font-bold text-white tabular-nums tracking-tight">${selectedService.price}</p>
+                    <p className="shrink-0 text-[17px] font-semibold text-white tabular-nums">${selectedService.price}</p>
                   )}
                 </div>
                 {selectedService && (
                   <div className="relative mt-3.5 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.07] border border-white/[0.06] px-2.5 text-[12px] font-medium text-white/80">
+                    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 text-[12px] font-medium text-white/80">
                       <Clock className="h-3.5 w-3.5 text-white/50" /> {selectedService.duration} min
                     </span>
-                    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.07] border border-white/[0.06] px-2.5 text-[12px] font-medium text-white/80">
+                    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 text-[12px] font-medium text-white/80">
                       <CalendarIcon className="h-3.5 w-3.5 text-white/50" /> {format(selectedDateObj, 'EEE, MMM d')}
                     </span>
                     {selectedTimeSlot && (
-                      <span
-                        className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold text-white border"
-                        style={{ backgroundColor: `${selectedPeriodColor}26`, borderColor: `${selectedPeriodColor}55` }}
-                      >
-                        <span className="h-3 w-[3px] rounded-full" style={{ backgroundColor: selectedPeriodColor }} />
+                      <span className="inline-flex h-7 items-center rounded-full bg-white px-2.5 text-[12px] font-semibold text-black tabular-nums">
                         {formatTime(selectedTimeSlot)}
                       </span>
                     )}
@@ -686,7 +662,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                       <button
                         type="button"
                         onClick={() => { setServiceId(""); setSelectedTimeSlot(""); }}
-                        className="ml-auto h-7 rounded-full px-2.5 text-[12px] font-semibold text-[#FF8FA3] hover:text-white transition"
+                        className="ml-auto h-7 rounded-full px-2.5 text-[13px] font-medium text-white/60 hover:text-white transition-colors"
                       >
                         Change
                       </button>
@@ -703,10 +679,10 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
               <AnimatePresence mode="wait">
                 <motion.div
                   key={step}
-                  initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-                  exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
                 >
                   {step === "datetime" ? (
                     <div className="space-y-6">
@@ -716,31 +692,31 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           <p className={cn(sectionLabel, "mb-3 px-1")}>Choose a service</p>
                           <div className="grid grid-cols-1 gap-2">
                             {services.map((service: Service, i: number) => {
-                              const color = (service as any).color?.startsWith?.("#") ? (service as any).color : "#FF2D46";
+                              const color = (service as any).color?.startsWith?.("#") ? (service as any).color : "#8E8E93";
                               return (
                                 <motion.button
                                   key={service.id}
-                                  initial={{ opacity: 0, y: 10 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{ delay: Math.min(i, 8) * 0.04, type: "spring", stiffness: 380, damping: 30 }}
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  transition={{ delay: Math.min(i, 8) * 0.02, duration: 0.2 }}
                                   onClick={() => {
                                     setServiceId(service.id);
                                     setSelectedTimeSlot("");
                                   }}
-                                  className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-white/[0.07] bg-white/[0.03] py-3.5 pl-5 pr-3.5 text-left transition-all active:scale-[0.98] hover:bg-white/[0.06]"
+                                  className="flex min-h-[60px] items-center gap-3 rounded-[14px] bg-white/[0.06] px-4 py-3 text-left transition-colors active:bg-white/[0.1]"
                                 >
                                   <span
                                     aria-hidden
-                                    className="absolute left-1.5 top-2.5 bottom-2.5 w-1 rounded-full"
+                                    className="h-2.5 w-2.5 shrink-0 rounded-full"
                                     style={{ backgroundColor: color }}
                                   />
-                                  <div className="min-w-0">
-                                    <p className="text-[15px] font-semibold text-white truncate">{service.name}</p>
-                                    <p className="mt-0.5 flex items-center gap-1 text-[12px] text-white/45">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-[16px] font-medium text-white truncate">{service.name}</p>
+                                    <p className="mt-0.5 flex items-center gap-1 text-[13px] text-white/45">
                                       <Clock className="h-3 w-3" /> {service.duration} min
                                     </p>
                                   </div>
-                                  <span className="shrink-0 rounded-full bg-white/[0.07] px-3 py-1.5 text-[14px] font-bold text-white tabular-nums">
+                                  <span className="shrink-0 text-[16px] font-medium text-white/70 tabular-nums">
                                     ${service.price}
                                   </span>
                                 </motion.button>
@@ -755,7 +731,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                         <div>
                           <div className="flex items-center justify-between mb-3 px-1">
                             <p className={sectionLabel}>
-                              Stylist <span className="normal-case tracking-normal text-white/25">· optional</span>
+                              Stylist <span className="text-white/30">· optional</span>
                             </p>
                             {stylists.length > 0 && stylistId && (
                               <button type="button" onClick={() => setStylistId("")} className="text-[12px] font-semibold text-white/50 hover:text-white">
@@ -765,20 +741,20 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           </div>
 
                           {stylists.length === 0 ? (
-                            <div className="rounded-[20px] border border-dashed border-white/[0.1] bg-white/[0.02] p-4 text-center space-y-3">
+                            <div className="rounded-[16px] bg-white/[0.06] p-4 text-center space-y-3">
                               <p className="text-[13px] text-white/55">No stylists yet. Book without one, or add your team.</p>
                               <div className="flex gap-2 justify-center">
                                 <button
                                   type="button"
                                   onClick={() => { onClose(); navigate("/stylists"); }}
-                                  className="h-9 px-4 rounded-full text-[13px] font-semibold bg-white/[0.07] text-white border border-white/[0.08] active:scale-95 transition"
+                                  className="h-9 px-4 rounded-full text-[13px] font-semibold bg-white/[0.1] text-white active:scale-95 transition-transform"
                                 >
                                   + Add stylist
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => { onClose(); navigate("/teams"); }}
-                                  className="h-9 px-4 rounded-full text-[13px] font-semibold bg-white/[0.07] text-white border border-white/[0.08] active:scale-95 transition"
+                                  className="h-9 px-4 rounded-full text-[13px] font-semibold bg-white/[0.1] text-white active:scale-95 transition-transform"
                                 >
                                   Invite worker
                                 </button>
@@ -791,11 +767,11 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                 type="button"
                                 onClick={() => setStylistId("")}
                                 className={cn(
-                                  "flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[18px] border px-2 py-3 transition-all active:scale-95",
-                                  !stylistId ? "border-[#FF2D46]/60 bg-[#FF2D46]/[0.1]" : "border-white/[0.07] bg-white/[0.03]"
+                                  "flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[16px] border px-2 py-3 transition-colors active:scale-95",
+                                  !stylistId ? "border-white/30 bg-white/[0.1]" : "border-transparent bg-white/[0.06]"
                                 )}
                               >
-                                <div className={cn("flex h-11 w-11 items-center justify-center rounded-full", !stylistId ? "bg-gradient-to-br from-[#FF5A6E] to-[#C8102E] text-white" : "bg-white/[0.07] text-white/60")}>
+                                <div className={cn("flex h-11 w-11 items-center justify-center rounded-full", !stylistId ? "bg-white text-black" : "bg-white/[0.08] text-white/60")}>
                                   <User className="h-5 w-5" />
                                 </div>
                                 <span className="text-[11px] font-semibold text-white/80">Any</span>
@@ -808,11 +784,11 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                     type="button"
                                     onClick={() => setStylistId(stylist.id)}
                                     className={cn(
-                                      "relative flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[18px] border px-2 py-3 transition-all active:scale-95",
-                                      active ? "border-[#FF2D46]/60 bg-[#FF2D46]/[0.1]" : "border-white/[0.07] bg-white/[0.03]"
+                                      "relative flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[16px] border px-2 py-3 transition-colors active:scale-95",
+                                      active ? "border-white/30 bg-white/[0.1]" : "border-transparent bg-white/[0.06]"
                                     )}
                                   >
-                                    <div className={cn("relative h-11 w-11 rounded-full overflow-hidden bg-[#2C2C2E] flex items-center justify-center text-[13px] font-semibold text-white", active && "ring-2 ring-[#FF2D46] ring-offset-2 ring-offset-[#0B0B0D]")}>
+                                    <div className={cn("relative h-11 w-11 rounded-full overflow-hidden bg-[#2C2C2E] flex items-center justify-center text-[13px] font-semibold text-white", active && "ring-2 ring-white ring-offset-2 ring-offset-[#2C2C2E]")}>
                                       {stylist.avatar_url ? (
                                         <img src={stylist.avatar_url} alt={stylist.name} className="w-full h-full object-cover" />
                                       ) : (
@@ -821,8 +797,8 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                     </div>
                                     <span className="w-full truncate text-center text-[11px] font-semibold text-white/80">{stylist.name.split(/\s+/)[0]}</span>
                                     {active && (
-                                      <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#FF2D46]">
-                                        <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                                      <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-white">
+                                        <Check className="h-2.5 w-2.5 text-black" strokeWidth={3} />
                                       </span>
                                     )}
                                   </button>
@@ -831,7 +807,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                               <button
                                 type="button"
                                 onClick={() => { onClose(); navigate("/stylists"); }}
-                                className="flex w-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[18px] border border-dashed border-white/[0.1] px-2 py-3 text-white/50 active:scale-95 transition"
+                                className="flex w-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[16px] bg-white/[0.03] px-2 py-3 text-white/50 active:scale-95 transition-transform"
                               >
                                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.04] text-[20px] leading-none">+</div>
                                 <span className="text-[11px] font-semibold">Add</span>
@@ -844,30 +820,30 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                       {showCalendarSelection && (
                         <div>
                           <div className="flex items-center justify-between mb-3 px-1">
-                            <h3 className="text-[19px] font-bold text-white tracking-tight">
+                            <h3 className="text-[17px] font-semibold text-white tracking-tight">
                               {format(currentMonth, 'MMMM yyyy')}
                             </h3>
                             <div className="flex gap-1.5">
                               <button
                                 onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.06] border border-white/[0.07] active:scale-90 transition text-white/80"
+                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.08] active:scale-90 transition-transform text-white/80"
                                 aria-label="Previous month"
                               >
                                 <ChevronLeft className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.06] border border-white/[0.07] active:scale-90 transition text-white/80"
+                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.08] active:scale-90 transition-transform text-white/80"
                                 aria-label="Next month"
                               >
                                 <ChevronRight className="w-4 h-4" />
                               </button>
                             </div>
                           </div>
-                          <div className="rounded-[22px] border border-white/[0.07] bg-white/[0.025] p-2.5">
+                          <div className="rounded-[16px] bg-white/[0.06] p-2.5">
                             <div className="grid grid-cols-7 gap-1 mb-1">
                               {weekDays.map(day => (
-                                <div key={day} className="text-center text-[10px] font-semibold uppercase tracking-wide text-white/35 py-1.5">
+                                <div key={day} className="text-center text-[12px] font-medium text-white/40 py-1.5">
                                   {day.slice(0, 2)}
                                 </div>
                               ))}
@@ -884,7 +860,6 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                 const isWorkingDay = (agendaSettings?.working_days ?? [0, 1, 2, 3, 4, 5, 6]).includes(day.getDay());
                                 const isDayOff = timeOffSet.has(dayStr);
                                 const isDisabled = !isCurrentMonth || isPast || !isWorkingDay || isDayOff;
-                                const showDot = !isDisabled && !isSelected;
 
                                 return (
                                   <button
@@ -892,27 +867,24 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                     onClick={() => handleDateSelect(day)}
                                     disabled={isDisabled}
                                     className={cn(
-                                      "relative aspect-square flex items-center justify-center text-[14px] font-semibold rounded-[14px] transition-all active:scale-90",
+                                      "relative aspect-square flex items-center justify-center text-[16px] font-medium rounded-full transition-colors",
                                       isSelected
-                                        ? "text-white"
+                                        ? "text-black font-semibold"
                                         : isDisabled
                                         ? "text-white/15"
                                         : isToday
-                                        ? "bg-white/[0.08] text-white ring-1 ring-white/15"
+                                        ? "bg-white/[0.1] text-white font-semibold"
                                         : "text-white/90 hover:bg-white/[0.06]"
                                     )}
                                   >
                                     {isSelected && (
                                       <motion.span
                                         layoutId="apptform-day"
-                                        transition={{ type: "spring", stiffness: 480, damping: 34 }}
-                                        className="absolute inset-0 rounded-[14px] bg-action ring-1 ring-inset ring-action-border"
+                                        transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                                        className="absolute inset-[3px] rounded-full bg-white"
                                       />
                                     )}
                                     <span className="relative">{format(day, 'd')}</span>
-                                    {showDot && (
-                                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-[#FF5A6E]/80" />
-                                    )}
                                   </button>
                                 );
                               })}
@@ -947,7 +919,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           placeholder="john@example.com"
                           className={inputCls}
                         />
-                        <p className="text-[11px] text-white/35 mt-1.5 px-1">We'll send a confirmation email to this address.</p>
+                        <p className="text-[12px] text-white/40 mt-1.5 px-1">We'll send a confirmation email to this address.</p>
                       </div>
 
                       <div>
@@ -959,7 +931,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                           placeholder="+1 555 123 4567"
                           className={inputCls}
                         />
-                        <p className="text-[11px] text-white/35 mt-1.5 px-1">Optional. We'll send an SMS confirmation if provided.</p>
+                        <p className="text-[12px] text-white/40 mt-1.5 px-1">Optional. We'll send an SMS confirmation if provided.</p>
                       </div>
 
                       <div>
@@ -996,24 +968,17 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                   ) : (
                     <div className="flex flex-col items-center justify-center text-center py-10">
                       <div className="relative mb-6">
-                        <motion.span
-                          aria-hidden
-                          initial={{ scale: 0.6, opacity: 0.8 }}
-                          animate={{ scale: 1.9, opacity: 0 }}
-                          transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
-                          className="absolute inset-0 rounded-full bg-[#FF2D46]/40"
-                        />
                         <motion.div
-                          initial={{ scale: 0, rotate: -30 }}
-                          animate={{ scale: 1, rotate: 0 }}
-                          transition={{ type: "spring", stiffness: 320, damping: 16 }}
-                          className="relative w-20 h-20 rounded-full bg-action ring-1 ring-inset ring-action-border flex items-center justify-center"
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                          className="relative w-16 h-16 rounded-full bg-[#30D158] flex items-center justify-center"
                         >
-                          <Check className="w-9 h-9 text-white" strokeWidth={3} />
+                          <Check className="w-8 h-8 text-white" strokeWidth={3} />
                         </motion.div>
                       </div>
-                      <h3 className="text-[26px] font-bold text-white tracking-tight mb-2">You're booked!</h3>
-                      <p className="text-[14px] text-white/55 mb-8 max-w-[280px]">
+                      <h3 className="text-[22px] font-semibold text-white tracking-tight mb-2">You're booked!</h3>
+                      <p className="text-[15px] text-white/55 mb-8 max-w-[280px]">
                         Appointment for {format(selectedDateObj, 'MMMM d')} at {selectedTimeSlot} is confirmed.
                       </p>
                       <button onClick={handleClose} className={cn(primaryBtn, primaryOn, "max-w-[260px]")}>
@@ -1033,18 +998,18 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                     <div className="flex items-center justify-between mb-3 px-1">
                       <div>
                         <p className={sectionLabel}>Available times</p>
-                        <h4 className="text-[15px] font-semibold text-white tracking-tight mt-0.5">
+                        <h4 className="text-[17px] font-semibold text-white tracking-tight mt-0.5">
                           {format(selectedDateObj, 'EEEE, MMM d')}
                         </h4>
                       </div>
-                      <div className="relative inline-flex p-0.5 rounded-full bg-white/[0.06] border border-white/[0.06]">
+                      <div className="relative inline-flex p-0.5 rounded-full bg-white/[0.08]">
                         {(["12h", "24h"] as const).map((tf) => (
                           <button
                             key={tf}
                             onClick={() => setTimeFormat(tf)}
                             className={cn(
                               "relative px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors",
-                              timeFormat === tf ? "text-[#0B0B0D]" : "text-white/50 hover:text-white"
+                              timeFormat === tf ? "text-black" : "text-white/50 hover:text-white"
                             )}
                           >
                             {timeFormat === tf && (
@@ -1057,7 +1022,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                     </div>
 
                     {availableTimeSlots.length === 0 ? (
-                      <div className="rounded-[18px] border border-dashed border-white/[0.1] p-6 text-center text-[13px] text-white/45">
+                      <div className="rounded-[16px] bg-white/[0.06] p-6 text-center text-[14px] text-white/50">
                         No available times for this service.
                       </div>
                     ) : (
@@ -1065,27 +1030,18 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                         {slotPeriods.map((period) => (
                           <div key={period.key}>
                             <div className="mb-2 flex items-center gap-2 px-1">
-                              <span className="h-3 w-[3px] rounded-full" style={{ backgroundColor: period.color }} />
-                              <span className="text-[12px] font-semibold text-white/70">{period.label}</span>
-                              <span className="text-[11px] text-white/30">{period.slots.length}</span>
+                              <span className="text-[13px] font-medium text-white/50">{period.label}</span>
                             </div>
                             <div className="grid grid-cols-3 gap-2">
-                              {period.slots.map((time, i) => (
-                                <motion.button
+                              {period.slots.map((time) => (
+                                <button
                                   key={time}
-                                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={{ delay: Math.min(i, 15) * 0.018, type: "spring", stiffness: 420, damping: 30 }}
+                                  type="button"
                                   onClick={() => handleTimeSelect(time)}
-                                  className="group relative h-12 overflow-hidden rounded-[14px] border border-white/[0.07] bg-white/[0.035] pl-4 pr-2 text-left text-[14px] font-semibold tabular-nums text-white/90 transition-colors hover:bg-white/[0.07] active:scale-[0.96]"
+                                  className="h-11 rounded-[12px] bg-white/[0.07] text-center text-[15px] font-medium tabular-nums text-white transition-colors active:bg-white/[0.14]"
                                 >
-                                  <span
-                                    aria-hidden
-                                    className="absolute left-1.5 top-2 bottom-2 w-1 rounded-full opacity-70 transition-opacity group-hover:opacity-100"
-                                    style={{ backgroundColor: period.color }}
-                                  />
                                   {formatTime(time)}
-                                </motion.button>
+                                </button>
                               ))}
                             </div>
                           </div>
@@ -1097,27 +1053,21 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
 
                 {showSelectedTimeSummary && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="relative overflow-hidden rounded-[20px] border py-4 pl-6 pr-4"
-                    style={{ borderColor: `${selectedPeriodColor}55`, background: `linear-gradient(90deg, ${selectedPeriodColor}2b 0%, ${selectedPeriodColor}08 70%)` }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                    className={cn(card, "p-4")}
                   >
-                    <span
-                      aria-hidden
-                      className="absolute left-2 top-3 bottom-3 w-1.5 rounded-full"
-                      style={{ backgroundColor: selectedPeriodColor }}
-                    />
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className={sectionLabel}>Selected slot</p>
-                        <p className="text-[18px] font-bold text-white tracking-tight mt-1 tabular-nums">{formatTime(selectedTimeSlot)}</p>
-                        <p className="text-[12px] text-white/55">{format(selectedDateObj, 'EEEE, MMM d')} · {selectedService.duration} min</p>
+                        <p className="text-[20px] font-semibold text-white tracking-tight mt-0.5 tabular-nums">{formatTime(selectedTimeSlot)}</p>
+                        <p className="text-[13px] text-white/55">{format(selectedDateObj, 'EEEE, MMM d')} · {selectedService.duration} min</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedTimeSlot("")}
-                        className="shrink-0 h-9 rounded-full bg-white/[0.08] border border-white/[0.1] px-4 text-[13px] font-semibold text-white active:scale-95 transition"
+                        className="shrink-0 h-9 rounded-full bg-white/[0.1] px-4 text-[13px] font-semibold text-white active:scale-95 transition-transform"
                       >
                         Change
                       </button>
@@ -1128,7 +1078,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
             )}
           </div>
           {step === "datetime" && showTimeSelection && selectedService && (
-            <div className="relative z-30 shrink-0 border-t border-white/[0.06] bg-[#0B0B0D]/90 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="relative z-30 shrink-0 bg-[#1C1C1E] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={handleContinue}

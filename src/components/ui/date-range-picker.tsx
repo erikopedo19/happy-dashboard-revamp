@@ -8,7 +8,9 @@ import {
   type Transition,
 } from "motion/react";
 import { cn } from "@/lib/utils";
-import { IconChevronLeft, IconChevronRight } from "@devigner-ui/icons";
+// One file per icon: the package index pulls in every icon it ships.
+import { IconChevronLeft } from "@devigner-ui/icons/ChevronLeft";
+import { IconChevronRight } from "@devigner-ui/icons/ChevronRight";
 import {
   SPRING_LAYOUT,
   SPRING_PRESS,
