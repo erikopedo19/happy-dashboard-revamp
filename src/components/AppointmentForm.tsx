@@ -574,11 +574,11 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
     const primaryOff = "bg-white/[0.04] text-white/30 cursor-not-allowed";
     const card = "rounded-[16px] bg-white/[0.06]";
     const roundBtn = "h-9 w-9 rounded-full bg-white/[0.08] text-white/80 flex items-center justify-center active:scale-90 transition-transform";
-    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 bg-[#1C1C1E] px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]";
+    const stickyFooter = "sticky bottom-0 z-30 -mx-4 mt-6 bg-[#0B0B0D] px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]";
 
     return (
       <BottomDrawer open={isOpen} onOpenChange={(v) => (!v ? handleClose() : null)}>
-        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#1C1C1E] dark:bg-[#1C1C1E] border-white/[0.08] rounded-t-[28px] p-0 overflow-hidden shadow-none">
+        <BottomDrawerContent className="h-[94dvh] max-h-[94dvh] bg-[#0B0B0D] dark:bg-[#0B0B0D] border-white/[0.08] rounded-t-[28px] p-0 overflow-hidden shadow-none">
           <BottomDrawerTitle className="sr-only">Book Appointment</BottomDrawerTitle>
           <BottomDrawerDescription className="sr-only">Select a service, stylist, date and time to book an appointment.</BottomDrawerDescription>
 
@@ -587,7 +587,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
             className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-6"
           >
             {/* Sticky header with step progress */}
-            <div className="sticky top-0 z-30 bg-[#1C1C1E]">
+            <div className="sticky top-0 z-30 bg-[#0B0B0D]">
               <div className="px-4 pt-2 pb-3 flex items-center justify-between gap-3">
                 <button
                   onClick={step === "details" ? () => setStep("datetime") : handleClose}
@@ -622,9 +622,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
 
             {/* Booking summary hero */}
             <div className="px-4 pt-4">
-              <motion.div
-                layout
-                transition={{ type: "spring", stiffness: 380, damping: 34 }}
+              <div
                 className={cn(card, "relative overflow-hidden p-4")}
               >
                 <div className="relative flex items-center gap-3">
@@ -672,7 +670,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                 {selectedService?.description && (
                   <p className="relative mt-3 text-[13px] leading-relaxed text-white/50 line-clamp-2">{selectedService.description}</p>
                 )}
-              </motion.div>
+              </div>
             </div>
 
             <div className="px-4 pt-5">
@@ -788,7 +786,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                       active ? "border-white/30 bg-white/[0.1]" : "border-transparent bg-white/[0.06]"
                                     )}
                                   >
-                                    <div className={cn("relative h-11 w-11 rounded-full overflow-hidden bg-[#2C2C2E] flex items-center justify-center text-[13px] font-semibold text-white", active && "ring-2 ring-white ring-offset-2 ring-offset-[#2C2C2E]")}>
+                                    <div className={cn("relative h-11 w-11 rounded-full overflow-hidden bg-[#2C2C2E] flex items-center justify-center text-[13px] font-semibold text-white", active && "ring-2 ring-white ring-offset-2 ring-offset-[#15151A]")}>
                                       {stylist.avatar_url ? (
                                         <img src={stylist.avatar_url} alt={stylist.name} className="w-full h-full object-cover" />
                                       ) : (
@@ -878,11 +876,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                                     )}
                                   >
                                     {isSelected && (
-                                      <motion.span
-                                        layoutId="apptform-day"
-                                        transition={{ type: "spring", stiffness: 520, damping: 40 }}
-                                        className="absolute inset-[3px] rounded-full bg-white"
-                                      />
+                                      <span className="absolute inset-[3px] rounded-full bg-white" />
                                     )}
                                     <span className="relative">{format(day, 'd')}</span>
                                   </button>
@@ -1013,7 +1007,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
                             )}
                           >
                             {timeFormat === tf && (
-                              <motion.span layoutId="apptform-tf" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", stiffness: 500, damping: 34 }} />
+                              <span className="absolute inset-0 rounded-full bg-white" />
                             )}
                             <span className="relative">{tf}</span>
                           </button>
@@ -1078,7 +1072,7 @@ export function AppointmentForm({ isOpen, onClose, selectedDate, selectedTime, s
             )}
           </div>
           {step === "datetime" && showTimeSelection && selectedService && (
-            <div className="relative z-30 shrink-0 bg-[#1C1C1E] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="relative z-30 shrink-0 bg-[#0B0B0D] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={handleContinue}
