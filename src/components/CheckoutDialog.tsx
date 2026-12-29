@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { Loader2, ShieldCheck, Receipt, Wallet } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Loader2, ShieldCheck } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -100,29 +100,41 @@ export function CheckoutDialog({ open, onOpenChange, item }: CheckoutDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { setProblem(null); setAccepted(false); } onOpenChange(o); }}>
-      <DialogContent className="max-w-sm rounded-[28px] bg-white dark:bg-[#15151A] border-black/[0.06] dark:border-white/[0.06] text-black dark:text-white p-6">
-        <div className="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center">
-          {isPayPal ? <Wallet className="w-5 h-5 text-rose-400" /> : <Receipt className="w-5 h-5 text-rose-400" />}
-        </div>
-        <h2 className="mt-3 text-[19px] font-semibold leading-tight">Pay for {item?.title}</h2>
-        <p className="text-[13px] text-black/45 dark:text-white/45">
-          {price} · the final price set by {shop}.{" "}
-          {isPayPal ? `You pay ${shop} directly with PayPal.` : `Your card payment goes to ${shop}.`}
-        </p>
+      <DialogContent className="rounded-t-[28px] border-black/[0.06] bg-white p-6 text-black dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-white sm:max-w-sm sm:rounded-[28px]">
+        <DialogTitle className="pr-8 text-[13px] font-semibold text-black/45 dark:text-white/50">
+          {isPayPal ? "Pay with PayPal" : "Pay by card"}
+        </DialogTitle>
+        <p className="mt-1 text-[40px] font-bold leading-none tracking-[-0.03em] tabular-nums">{price}</p>
 
-        <label className="mt-4 flex items-start gap-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] p-3.5 cursor-pointer">
+        <dl className="mt-5 divide-y divide-black/[0.06] rounded-2xl bg-black/[0.03] px-4 text-[14px] dark:divide-white/[0.07] dark:bg-white/[0.05]">
+          <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt className="shrink-0 text-black/50 dark:text-white/50">For</dt>
+            <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{item?.title}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt className="shrink-0 text-black/50 dark:text-white/50">Paid to</dt>
+            <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{shop}</dd>
+          </div>
+        </dl>
+        <DialogDescription className="mt-2.5 px-1 text-[12.5px] leading-relaxed text-black/45 dark:text-white/45">
+          {isPayPal
+            ? "You finish the payment on PayPal, then come back here. The money goes straight to the shop."
+            : "You finish the payment on a secure card page, then come back here."}
+        </DialogDescription>
+
+        <label className="mt-4 flex min-h-[44px] cursor-pointer items-start gap-3 px-1">
           <Checkbox
             checked={accepted}
             onCheckedChange={(v) => setAccepted(v === true)}
-            className="mt-0.5 border-black/25 dark:border-white/25 data-[state=checked]:bg-rose-500 data-[state=checked]:border-rose-500"
+            className="mt-0.5 h-5 w-5 rounded-md border-black/25 focus-visible:ring-black/30 focus-visible:ring-offset-0 dark:focus-visible:ring-white/40 data-[state=checked]:border-action data-[state=checked]:bg-action data-[state=checked]:text-action-foreground dark:border-white/30 dark:data-[state=checked]:border-white dark:data-[state=checked]:bg-white dark:data-[state=checked]:text-black"
           />
-          <span className="text-[12.5px] leading-relaxed text-black/70 dark:text-white/70">
+          <span className="text-[13px] leading-relaxed text-black/70 dark:text-white/70">
             I agree to the{" "}
-            <Link to="/terms" target="_blank" className="text-rose-400 underline underline-offset-2">
+            <Link to="/terms" target="_blank" className="font-medium text-black underline underline-offset-2 dark:text-white">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link to="/privacy" target="_blank" className="text-rose-400 underline underline-offset-2">
+            <Link to="/privacy" target="_blank" className="font-medium text-black underline underline-offset-2 dark:text-white">
               Privacy Policy
             </Link>
             , and understand {shop} is the seller and handles refunds.
@@ -130,24 +142,33 @@ export function CheckoutDialog({ open, onOpenChange, item }: CheckoutDialogProps
         </label>
 
         {problem && (
-          <p role="alert" className="mt-3 rounded-2xl bg-rose-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-rose-500">
+          <p role="alert" className="mt-3 rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-destructive">
             {problem}
           </p>
         )}
 
         <button
+          type="button"
           onClick={pay}
           disabled={!accepted || busy}
           className={cn(
-            "mt-4 w-full h-[52px] rounded-full text-[16px] font-semibold transition active:scale-[0.98] flex items-center justify-center gap-2",
-            accepted && !busy ? "bg-action text-action-foreground" : "bg-black/[0.06] dark:bg-white/[0.07] text-black/35 dark:text-white/35"
+            "mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold transition active:scale-[0.98]",
+            accepted ? "bg-action text-action-foreground ring-1 ring-inset ring-action-border dark:bg-white dark:text-black dark:ring-0" : "bg-black/[0.06] text-black/35 dark:bg-white/[0.07] dark:text-white/35",
           )}
         >
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : isPayPal ? `Pay ${price} with PayPal` : `Pay ${price}`}
+          {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Opening {isPayPal ? "PayPal" : "payment"}…</> : isPayPal ? "Continue to PayPal" : `Pay ${price}`}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => { setProblem(null); setAccepted(false); onOpenChange(false); }}
+          className="mt-1 h-11 w-full rounded-full text-[15px] font-medium text-black/60 active:opacity-60 dark:text-white/60"
+        >
+          Pay at the shop instead
         </button>
 
-        <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] text-black/35 dark:text-white/30">
-          <ShieldCheck className="w-3.5 h-3.5" /> {isPayPal ? "Secure payment by PayPal" : "Secure payment by Stripe"}
+        <p className="mt-1 flex items-center justify-center gap-1.5 text-[11.5px] text-black/35 dark:text-white/35">
+          <ShieldCheck className="h-3.5 w-3.5" /> {isPayPal ? "Secure payment by PayPal" : "Secure payment by Stripe"}
         </p>
       </DialogContent>
     </Dialog>

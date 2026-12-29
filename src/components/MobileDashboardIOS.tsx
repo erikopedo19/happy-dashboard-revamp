@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -376,15 +376,19 @@ export function MobileDashboardIOS() {
                   {appointments.slice(0, 8).map((a) => {
                     const done = a.status === "completed";
                     const isNext = a.id === upNext?.id;
-                    const tint = `color-mix(in srgb, ${cssColor(a.service?.color, "#8E8E93")} ${done ? 9 : 20}%, transparent)`;
+                    const color = cssColor(a.service?.color, "#8E8E93");
+                    const mix = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+                    // Same soft ball of service colour on the left as the Agenda appointments
+                    const glow = `radial-gradient(circle 56px at 20px 50%, ${mix(done ? 14 : 30)} 0%, ${mix(done ? 5 : 11)} 55%, transparent 100%)`;
                     return (
                       <li key={a.id}>
                         <button
                           type="button"
                           onClick={() => navigate("/agenda")}
-                          className="relative flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-2.5 text-left transition-transform active:scale-[0.985]"
-                          style={{ backgroundColor: tint }}
+                          className="relative flex w-full items-center gap-3.5 rounded-[14px] bg-black/[0.03] px-3.5 py-2.5 text-left transition-transform active:scale-[0.985] dark:bg-white/[0.04]"
+                          style={{ backgroundImage: glow }}
                         >
+                          {isNext && <span aria-hidden className="apt-trace" style={{ "--trace-color": color } as CSSProperties} />}
                           <span
                             className={cn(
                               "relative z-10 h-[11px] w-[11px] shrink-0 rounded-full border-2",

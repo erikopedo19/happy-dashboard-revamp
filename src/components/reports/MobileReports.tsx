@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
-  ArrowDownRight, ArrowUpRight, ChevronRight, Crown, Download, Minus, Moon, Star, Sun, Sunset,
+  ArrowDownRight, ArrowUpRight, ChevronRight, Crown, Download, Minus, Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
@@ -74,7 +74,7 @@ function Card({ children, className, onTap }: { children: ReactNode; className?:
   return (
     <div
       onClick={onTap}
-      className={cn("rounded-[22px] p-4 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)]", onTap && "cursor-pointer transition-transform duration-150 ease-out active:scale-[0.98]", className)}
+      className={cn("rounded-[22px] p-5 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)]", onTap && "cursor-pointer transition-transform duration-150 ease-out active:scale-[0.98]", className)}
       style={{ backgroundColor: CARD }}
     >
       {children}
@@ -84,8 +84,8 @@ function Card({ children, className, onTap }: { children: ReactNode; className?:
 
 function SectionHeader({ title, aside }: { title: string; aside?: ReactNode }) {
   return (
-    <div className="flex items-end justify-between px-1 pb-2 pt-5">
-      <h2 className="text-[22px] font-bold tracking-[-0.02em] text-white">{title}</h2>
+    <div className="flex items-end justify-between gap-3 px-1 pb-3 pt-9">
+      <h2 className="text-[20px] font-bold tracking-[-0.02em] text-white">{title}</h2>
       {aside && <span className="pb-0.5 text-[13px] text-white/45">{aside}</span>}
     </div>
   );
@@ -188,9 +188,9 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="px-4 pt-4">
+      <div className="px-5 pt-5">
         <Segmented<MetricKey> id="metric" value={metric} onChange={setMetric} options={METRICS.map((x) => ({ value: x.key, label: x.label }))} />
-        <div className="mt-4 h-[78px]">
+        <div className="mt-5 h-[78px]">
           <p className="text-[13px] font-semibold text-white/45">{point ? point.label : m.title}</p>
           {loading ? (
             <span className="mt-1.5 block h-10 w-40 animate-pulse rounded-xl bg-white/10" />
@@ -235,9 +235,9 @@ function Summary({ trend, loading, dateRange }: { trend: Trend; loading: boolean
           </svg>
         )}
       </div>
-      <div className="relative h-7 px-4 text-[11px] font-medium text-white/35">
+      <div className="relative h-8 px-5 text-[11px] font-medium text-white/35">
         {ticks.map((i, k) => (
-          <span key={i} className={cn("absolute top-1.5", k === 0 ? "left-4" : k === ticks.length - 1 ? "right-4" : "left-1/2 -translate-x-1/2")}>{data[i]?.label}</span>
+          <span key={i} className={cn("absolute top-1.5", k === 0 ? "left-5" : k === ticks.length - 1 ? "right-5" : "left-1/2 -translate-x-1/2")}>{data[i]?.label}</span>
         ))}
       </div>
     </Card>
@@ -259,8 +259,7 @@ function HealthBars({ bars }: { bars: { label: string; value: number; color: str
 
   return (
     <Card>
-      <CardTitle color={ACCENT} title="Chair health" aside={<span className="text-[12px] text-white/40">tap a bar</span>} />
-      <div className="mt-3 min-w-0">
+      <div className="min-w-0">
         <p className="text-[13px] font-semibold text-white/45">{f.label}</p>
         <p className="text-[34px] font-bold leading-none tracking-tight tabular-nums" style={{ color: f.color }}>
           <CountUp value={inView ? f.value : 0} format={(n) => String(Math.round(n))} /><span className="text-[18px]">%</span>
@@ -343,8 +342,8 @@ function Tile({ color, title, value, format, unit, sub, loading }: {
   color: string; title: string; value: number; format: (n: number) => string; unit?: string; sub?: string; loading?: boolean;
 }) {
   return (
-    <Card className="flex flex-col p-3.5">
-      <CardTitle color={color} title={title} />
+    <Card className="flex flex-col p-4">
+      <span className="text-[13px] font-semibold" style={{ color }}>{title}</span>
       <div className="mt-auto pt-4">
         {loading ? <span className="block h-7 w-20 animate-pulse rounded-lg bg-white/10" /> : (
           <p className="text-[26px] font-bold leading-none tracking-tight text-white tabular-nums">
@@ -378,8 +377,7 @@ function BusyTimes({ hourly, weekly, peakHour, busiestDay }: {
 
   return (
     <Card>
-      <CardTitle color={ORANGE} title="Busy times" aside={<span className="text-[12px] text-white/40">drag to explore</span>} />
-      <Segmented<"hours" | "days"> id="busy" className="mt-3" value={mode} onChange={setMode} options={[{ value: "hours", label: "Hours" }, { value: "days", label: "Days" }]} />
+      <Segmented<"hours" | "days"> id="busy" value={mode} onChange={setMode} options={[{ value: "hours", label: "Hours" }, { value: "days", label: "Days" }]} />
       <div className="mt-4 h-[52px]">
         <p className="text-[13px] font-semibold text-white/45">{active == null ? (mode === "hours" ? "Peak hour" : "Busiest day") : mode === "hours" ? "Hour" : "Day"}</p>
         <p className="text-[26px] font-bold leading-tight tracking-tight text-white tabular-nums">
@@ -405,82 +403,6 @@ function BusyTimes({ hourly, weekly, peakHour, busiestDay }: {
               <span className={cn("mt-1.5 h-3 text-[9.5px] tabular-nums transition-colors duration-150", isActive ? "text-white" : "text-white/35")}>
                 {mode === "days" || i % 3 === 0 ? b.short : ""}
               </span>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
-
-/* ───────────────────────────── heatmap ───────────────────────────── */
-
-function Heatmap({ grid, max }: { grid: number[][]; max: number }) {
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const hour = (h: number) => (h === 12 ? "12pm" : h < 12 ? `${h}am` : `${h - 12}pm`);
-  const [cell, setCell] = useState<{ d: number; h: number } | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  return (
-    <Card>
-      <CardTitle color={ACCENT} title="Demand map" aside={<span className="text-[12px] tabular-nums text-white/50">{cell ? `${days[cell.d]} ${hour(cell.h + 8)} · ${grid[cell.d][cell.h]}` : "tap a square"}</span>} />
-      <div ref={ref} className="mt-3 grid grid-cols-[26px_1fr] gap-x-1.5">
-        <div className="grid grid-rows-7 gap-[3px] text-[9.5px] text-white/35">{days.map((d) => <span key={d} className="flex items-center">{d}</span>)}</div>
-        <div className="grid grid-rows-7 gap-[3px]">
-          {grid.map((row, d) => (
-            <div key={d} className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
-              {row.map((v, h) => (
-                <button
-                  key={h} type="button" aria-label={`${days[d]} ${hour(h + 8)}: ${v} bookings`}
-                  onClick={() => { haptic("selection"); setCell({ d, h }); }}
-                  className={cn("rp-heat-cell aspect-square rounded-[4px]", cell?.d === d && cell?.h === h && "ring-2 ring-white")}
-                  style={{
-                    backgroundColor: v === 0 ? "rgba(255,255,255,0.06)" : `rgba(255,45,70,${0.2 + (v / Math.max(1, max)) * 0.8})`,
-                    animationDelay: `${(h + d) * 16}ms`,
-                    animationPlayState: inView ? "running" : "paused",
-                  }}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-1.5 flex justify-between pl-8 text-[9.5px] text-white/35"><span>8am</span><span>2pm</span><span>8pm</span></div>
-    </Card>
-  );
-}
-
-/* ───────────────────────────── time of day (vertical capsules) ───────────────────────────── */
-
-function Dayparts({ parts }: { parts: { key: string; range: string; count: number }[] }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const total = Math.max(1, parts.reduce((s, p) => s + p.count, 0));
-  const icons = [Sun, Sunset, Moon];
-  const colors = [YELLOW, ORANGE, INDIGO];
-  const best = parts.reduce((b, p) => (p.count > b.count ? p : b), parts[0]);
-  return (
-    <Card>
-      <CardTitle color={YELLOW} title="Time of day" aside={<span className="text-[12px] text-white/45">{best.key} wins</span>} />
-      <div ref={ref} className="mt-4 grid grid-cols-3 gap-3">
-        {parts.map((p, i) => {
-          const Icon = icons[i];
-          const share = p.count / total;
-          return (
-            <div key={p.key} className="flex flex-col items-center">
-              <div className="relative h-24 w-full max-w-[64px] overflow-hidden rounded-[16px] bg-white/[0.06] ring-[0.5px] ring-white/10">
-                <motion.div
-                  className="absolute inset-0 origin-bottom rounded-[16px]"
-                  style={{ background: `linear-gradient(180deg, ${colors[i]}, ${colors[i]}aa)` }}
-                  initial={{ transform: reduce ? `scaleY(${share})` : "scaleY(0)" }}
-                  animate={{ transform: inView ? `scaleY(${share})` : "scaleY(0)" }}
-                  transition={{ ...SPRING, duration: 0.7, delay: reduce ? 0 : 0.1 + i * 0.08 }}
-                />
-                <Icon className="absolute left-1/2 top-2 h-4 w-4 -translate-x-1/2 text-white/70" />
-              </div>
-              <p className="mt-2 text-[17px] font-bold tabular-nums text-white">{Math.round(share * 100)}%</p>
-              <p className="text-[11px] text-white/40">{p.key}</p>
             </div>
           );
         })}
@@ -584,7 +506,6 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
   const reduce = useReducedMotion();
   const a = analytics;
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  const fmtHours = (mins: number) => (mins / 60).toFixed(mins % 60 ? 1 : 0);
   const revDelta = pctDelta(trend.totals.revenue, trend.prevTotals.revenue);
 
   const insights = useMemo(() => {
@@ -607,24 +528,24 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
   });
 
   return (
-    <div className="px-4 pb-36 pt-2">
+    <div className="px-4 pb-36 pt-3">
       {/* Large title */}
-      <motion.header {...fadeUp(0)} className="flex items-end justify-between gap-3">
+      <motion.header {...fadeUp(0)} className="flex items-start justify-between gap-3 pr-12">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-white/40">{today}</p>
           <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">Reports</h1>
         </div>
         <button type="button" onClick={() => { haptic("light"); onExport(); }} aria-label="Export CSV"
-          className="mb-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.24)] text-white shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)] transition-transform duration-150 ease-out active:scale-[0.92]">
+          className="-mt-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.24)] text-white shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.10)] transition-transform duration-150 ease-out active:scale-[0.92]">
           <Download className="h-4 w-4" strokeWidth={2.4} />
         </button>
       </motion.header>
 
-      <motion.div {...fadeUp(1)} className="mt-3">
+      <motion.div {...fadeUp(1)} className="mt-4">
         <Segmented<RangeValue> id="range" value={dateRange} onChange={setDateRange} options={MOBILE_RANGES.map((r) => ({ value: r.value, label: r.short }))} />
       </motion.div>
 
-      <motion.div {...fadeUp(2)} className="mt-4">
+      <motion.div {...fadeUp(2)} className="mt-5">
         <Summary trend={trend} loading={isLoading} dateRange={dateRange} />
       </motion.div>
 
@@ -635,7 +556,7 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
         </>
       )}
 
-      <SectionHeader title="Activity" />
+      <SectionHeader title="Chair health" aside="tap a bar" />
       <Reveal>
         <HealthBars bars={[
           { label: "Completed", value: a.completionRate ?? 0, color: ACCENT, sub: `${a.completedAppointments ?? 0} of ${a.totalAppointments ?? 0} bookings` },
@@ -644,19 +565,15 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
         ]} />
       </Reveal>
 
-      <Reveal className="mt-3 grid grid-cols-2 gap-3">
+      <Reveal className="mt-4 grid grid-cols-2 gap-4">
         <Tile color={ACCENT} title="Per day" value={a.revenuePerDay ?? 0} format={(n) => money(n)} sub="average revenue" loading={isLoading} />
         <Tile color={YELLOW} title="Bookings" value={a.bookingsPerDay ?? 0} format={(n) => n.toFixed(1)} unit="/day" sub={`${a.totalAppointments ?? 0} in total`} loading={isLoading} />
-        <Tile color={INDIGO} title="Chair time" value={Number(fmtHours(a.minutesBooked ?? 0))} format={(n) => n.toFixed(n % 1 ? 1 : 0)} unit="h" sub={`~${a.avgDuration ?? 0} min each`} loading={isLoading} />
         <Tile color={GREEN} title="Upcoming" value={a.upcomingRevenue ?? 0} format={(n) => money(n)} sub={`${a.scheduledAppointments ?? 0} still to come`} loading={isLoading} />
         <Tile color={ORANGE} title="Cancels" value={a.cancelRate ?? 0} format={(n) => String(Math.round(n))} unit="%" sub={`${a.cancelledAppointments ?? 0} cancelled`} loading={isLoading} />
-        <Tile color={a.noShows ? ACCENT : GREEN} title="No-shows" value={a.noShows ?? 0} format={(n) => String(Math.round(n))} sub={a.noShows ? "worth a follow-up" : "clean record"} loading={isLoading} />
-        <Tile color={ORANGE} title="Streak" value={a.streak ?? 0} format={(n) => String(Math.round(n))} unit="d" sub="booked days in a row" loading={isLoading} />
-        <Tile color={BLUE} title="Weekend" value={a.weekendShare ?? 0} format={(n) => String(Math.round(n))} unit="%" sub="of all bookings" loading={isLoading} />
       </Reveal>
 
       {a.bestDay && (
-        <Reveal className="mt-3">
+        <Reveal className="mt-4">
           <Card className="flex items-center gap-3" >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFD60A]/20 text-[#FFD60A]"><Crown className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
@@ -671,11 +588,9 @@ export function MobileReports({ analytics, trend, isLoading, topCustomers, revie
         </Reveal>
       )}
 
-      <SectionHeader title="Trends" />
-      <div className="space-y-3">
+      <SectionHeader title="Busy times" />
+      <div>
         {a.hourlyDemand?.length > 0 && <Reveal><BusyTimes hourly={a.hourlyDemand} weekly={a.dayOfWeekDemand ?? []} peakHour={a.peakHour} busiestDay={a.busiestDay} /></Reveal>}
-        {a.heatmap && <Reveal><Heatmap grid={a.heatmap} max={a.heatMax ?? 1} /></Reveal>}
-        {a.dayparts && <Reveal><Dayparts parts={a.dayparts} /></Reveal>}
       </div>
 
       <SectionHeader title="Services" aside={a.topService ? `${a.topServiceShare}% ${a.topService.name}` : undefined} />
