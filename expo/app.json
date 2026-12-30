@@ -5,7 +5,7 @@
     "scheme": "cutzioo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "../public/icons/icon-1024.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0A0A0C",
     "splash": {
@@ -13,9 +13,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#0A0A0C"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.cutzioo.app",
@@ -25,9 +23,7 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": [
-          "remote-notification"
-        ],
+        "UIBackgroundModes": ["remote-notification"],
         "NSCameraUsageDescription": "Cutzioo uses the camera when you choose to capture a profile image.",
         "NSPhotoLibraryUsageDescription": "Cutzioo uses selected photos for profile images.",
         "NSLocationWhenInUseUsageDescription": "Cutzioo uses your location to show barbers near you."
@@ -35,7 +31,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "../public/icons/icon-512x512.png",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#000000"
       },
       "package": "com.cutzioo.app",
