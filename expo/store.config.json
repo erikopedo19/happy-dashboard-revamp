@@ -1,0 +1,12 @@
+{
+  "configVersion": 0,
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Cutzioo",
+        "shortDescription": "The booking app for barbers and hair sallons",
+        "fullDescription": "Cutzioo is a simple mobile app built around timely notifications and glanceable widgets.\n\nStay informed without effort. Notifications reach your device when something matters, so you do not have to keep checking in. Add a widget to your home screen and see key information at a glance.\n\nThe interface is clean, fast and easy to use. Subtle haptic feedback gives each interaction a responsive feel, and the layout adapts to your screen so content is never cut off by notches or system bars.\n\nWhat you get:\n- Push notifications that keep you up to date\n- Home screen widgets for quick access\n- Haptic feedback on interactions\n- A layout that fits modern phone screens\n- Embedded web content displayed within the app\n\nInstall the app and keep the things you care about one glance away."
+      }
+    }
+  }
+}
