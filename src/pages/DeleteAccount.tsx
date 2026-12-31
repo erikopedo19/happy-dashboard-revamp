@@ -11,6 +11,7 @@ export default function DeleteAccount() {
       <Seo
         title="Delete your Cutzioo account"
         description="How to delete your Cutzioo account and what happens to your data."
+        path="/delete-account"
       />
       <p>
         You can delete your Cutzioo account yourself in the app or on the website, or ask us to do it for you. This

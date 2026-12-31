@@ -69,6 +69,7 @@ const PaymentFailed = lazyRetry(() => import("./pages/PaymentFailed"));
 const PricingFailure = lazyRetry(() => import("./pages/PricingFailure"));
 const Terms = lazyRetry(() => import("./pages/Terms"));
 const PrivacyPolicy = lazyRetry(() => import("./pages/PrivacyPolicy"));
+const DeleteAccount = lazyRetry(() => import("./pages/DeleteAccount"));
 const NotFound = lazyRetry(() => import("./pages/NotFound"));
 const SuperAdminLogin = lazyRetry(() => import("./pages/SuperAdminLogin"));
 const SuperAdminDashboard = lazyRetry(() => import("./pages/SuperAdminDashboard"));
@@ -290,6 +291,7 @@ function AnimatedRoutes() {
       <Route path="/dbprevstats07" element={<ProtectedRoute><DbPrevStats /></ProtectedRoute>} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/delete-account" element={<DeleteAccount />} />
       <Route path="/:bookingLink" element={<Booking />} />
       <Route path="*" element={<NotFound />} />
         </Routes>

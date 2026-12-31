@@ -9,7 +9,7 @@ const RESERVED = new Set([
   "find-barber", "find-barbershop", "my-bookings", "me", "favorites", "aggelies", "events", "app",
   "superadmin", "admin", "agenda", "customers", "choose-role", "complete-profile", "stylists", "teams",
   "reports", "services", "settings", "recap", "pricing", "payment-failed", "brand", "booking-page",
-  "microsite", "site", "dbprevstats07", "terms", "privacy", "login", "products", "landing",
+  "microsite", "site", "dbprevstats07", "terms", "privacy", "delete-account", "login", "products", "landing",
 ]);
 
 const bookingPath = (slug: string) => (RESERVED.has(slug) ? `/book/${slug}` : `/${slug}`);

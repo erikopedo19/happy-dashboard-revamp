@@ -72,20 +72,34 @@ export default function Terms() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">6. Changes to These Terms</h2>
+          <h2 className="text-base font-semibold text-foreground">6. Content, Reporting and Account Deletion</h2>
+          <p>
+            Anything you publish on Cutzioo, such as shop photos, stories, listings, events and reviews, must be yours to share and must be lawful. Content that is sexual, violent, hateful, harassing, misleading, spam, or that infringes someone else's rights is not allowed.
+          </p>
+          <p>
+            You can report content with the Report option next to it, or by writing to hello@cutzioo.com, and you can hide an account so you no longer see what it publishes. We review reports and may remove content or close accounts that break these rules.
+          </p>
+          <p>
+            You can delete your account at any time in Settings. The steps and what happens to your data are explained at cutzioo.com/delete-account.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-semibold text-foreground">7. Changes to These Terms</h2>
           <p>
             We may update these terms from time to time. Continued use of the platform after changes means you accept the revised terms.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">7. Contact</h2>
+          <h2 className="text-base font-semibold text-foreground">8. Contact</h2>
           <p>
-            If you have any questions about these Terms, please contact us through the app or at our support email.
+            If you have any questions about these Terms, write to{" "}
+            <a className="font-medium text-foreground underline underline-offset-2" href="mailto:hello@cutzioo.com">hello@cutzioo.com</a>.
           </p>
         </section>
 
-        <p className="text-xs text-foreground/50 pt-4">Last updated: 1 November 2026 · Subscription terms version 2026-11-01</p>
+        <p className="text-xs text-foreground/50 pt-4">Last updated: 30 December 2026 · Subscription terms version 2026-11-01</p>
       </main>
     </div>
   );
