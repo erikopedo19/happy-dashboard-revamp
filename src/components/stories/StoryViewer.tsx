@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronLeft, ChevronRight, Loader2, Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import { DeleteButton } from "@/components/ui/delete-button";
+import { ReportContent } from "@/components/ReportContent";
 
 type Story = {
   id: string;
@@ -82,6 +83,8 @@ export function StoryViewer({
   const [loaded, setLoaded] = useState(false);
   const [viewCount, setViewCount] = useState(0);
   const [closing, setClosing] = useState(false);
+  // The story holds still while someone fills in a report about it.
+  const [reporting, setReporting] = useState(false);
   const closeViewer = () => setClosing(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -110,11 +113,11 @@ export function StoryViewer({
 
   // Advance only after media loaded
   useEffect(() => {
-    if (!story || !loaded) return;
+    if (!story || !loaded || reporting) return;
     const t = setTimeout(() => next(), duration);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gIdx, sIdx, loaded]);
+  }, [gIdx, sIdx, loaded, reporting]);
 
   // Preload next story media for snappy transitions
   useEffect(() => {
@@ -311,6 +314,16 @@ export function StoryViewer({
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
+            {story && (
+              <ReportContent
+                type="story"
+                id={story.id}
+                authorId={group.user_id}
+                onOpenChange={setReporting}
+                onHidden={closeViewer}
+                className="h-9 w-9 bg-white/10 text-white backdrop-blur"
+              />
+            )}
             {user?.id === group?.user_id && (
               <DeleteButton
                 label="Delete story"

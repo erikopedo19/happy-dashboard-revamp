@@ -1,3 +1,6 @@
+import { ReportContent } from "@/components/ReportContent";
+import { useHiddenAccounts } from "@/lib/contentSafety";
+import { withoutHidden } from "@/lib/contentSafetyRules";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -153,6 +156,7 @@ export default function Aggelies() {
   };
 
   const limit = isPremium ? PRO_LIMIT : FREE_LIMIT;
+  const { hidden } = useHiddenAccounts();
 
   const { data: listings = [], isLoading, error, refetch } = useQuery({
     queryKey: ["aggelies-listings"],
@@ -200,7 +204,7 @@ export default function Aggelies() {
   const filtered = useMemo(() => {
     if (activeTab === "events") return [];
     const term = q.trim().toLowerCase();
-    return listings
+    return withoutHidden(listings, hidden, (l) => l.created_by)
       .filter((l) => l.kind === activeTab)
       .filter((l) => prof === "all" || (l.profession ?? "barber") === prof)
       .filter(
@@ -647,6 +651,12 @@ function ListingCard({
         >
           {expanded ? "Less" : "Details"}
         </button>
+        <ReportContent
+          type="listing"
+          id={listing.id}
+          authorId={listing.created_by}
+          className="bg-white/[0.07] text-white/70"
+        />
         {listing.ai_found && listing.source_url ? (
           <a
             href={listing.source_url}

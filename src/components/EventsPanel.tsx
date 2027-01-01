@@ -1,3 +1,6 @@
+import { ReportContent } from "@/components/ReportContent";
+import { useHiddenAccounts } from "@/lib/contentSafety";
+import { withoutHidden } from "@/lib/contentSafetyRules";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -21,6 +24,7 @@ export interface EventRow {
   registration_url: string | null;
   category: string;
   featured: boolean;
+  created_by?: string | null;
 }
 
 const fmtDate = (d: string) =>
@@ -33,6 +37,7 @@ export function EventsPanel({ embedded = false }: { embedded?: boolean }) {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<EventRow | null>(null);
+  const { hidden } = useHiddenAccounts();
 
   const load = async () => {
     setLoading(true);
@@ -52,11 +57,12 @@ export function EventsPanel({ embedded = false }: { embedded?: boolean }) {
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    if (!s) return events;
-    return events.filter((e) =>
+    const shown = withoutHidden(events, hidden, (e) => e.created_by);
+    if (!s) return shown;
+    return shown.filter((e) =>
       [e.title, e.location, e.organizer, e.short_description, e.category].some((v) => v?.toLowerCase().includes(s))
     );
-  }, [events, q]);
+  }, [events, q, hidden]);
 
   const featured = filtered.find((e) => e.featured) ?? filtered[0];
   const rest = filtered.filter((e) => e.id !== featured?.id);
@@ -199,6 +205,15 @@ export function EventsPanel({ embedded = false }: { embedded?: boolean }) {
                 {selected.description && (
                   <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{selected.description}</p>
                 )}
+
+                <ReportContent
+                  type="event"
+                  id={selected.id}
+                  authorId={selected.created_by}
+                  variant="text"
+                  className="text-muted-foreground"
+                  onHidden={() => setSelected(null)}
+                />
 
                 <div className="flex flex-col sm:flex-row gap-2 pb-6">
                   {selected.map_url && (

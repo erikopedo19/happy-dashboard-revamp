@@ -448,6 +448,46 @@ export type Database = {
         }
         Relationships: []
       }
+      content_reports: {
+        Row: {
+          author_id: string | null
+          content_id: string
+          content_type: string
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reporter_id: string | null
+          resolved_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          content_id: string
+          content_type: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          author_id?: string | null
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reporter_id?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           created_at: string
@@ -659,6 +699,25 @@ export type Database = {
           name?: string
           rating?: number | null
           rating_count?: number | null
+        }
+        Relationships: []
+      }
+      hidden_accounts: {
+        Row: {
+          created_at: string
+          hidden_user_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hidden_user_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          hidden_user_id?: string
+          user_id?: string
         }
         Relationships: []
       }

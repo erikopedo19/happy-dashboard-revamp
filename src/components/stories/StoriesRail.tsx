@@ -1,5 +1,7 @@
+import { useHiddenAccounts } from "@/lib/contentSafety";
+import { withoutHidden } from "@/lib/contentSafetyRules";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Info, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +42,8 @@ export function StoriesRail() {
     }
   }, [openUser]);
 
-  const { data: groups = [] } = useQuery({
+  const { hidden } = useHiddenAccounts();
+  const { data: allGroups = [] } = useQuery({
     queryKey: ["stories-active"],
     queryFn: async (): Promise<Group[]> => {
       const { data } = await supabase.rpc("list_active_stories");
@@ -49,6 +52,8 @@ export function StoriesRail() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
+
+  const groups = useMemo(() => withoutHidden(allGroups, hidden, (g) => g.user_id), [allGroups, hidden]);
 
   // Preload the first 10 stories total across all groups for faster initial load
   useEffect(() => {

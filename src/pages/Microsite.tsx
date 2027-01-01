@@ -1,3 +1,4 @@
+import { ReportContent } from "@/components/ReportContent";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -284,6 +285,7 @@ const Microsite = () => {
                       <span className="ml-2" style={{ color: accent }}>{stars(r.rating)}</span>
                     </p>
                     {r.comment && <p className="mt-1.5 text-[15px] leading-snug opacity-90">"{r.comment}"</p>}
+                    <ReportContent type="review" id={r.id} variant="text" className="opacity-60" />
                   </li>
                 ))}
               </ul>

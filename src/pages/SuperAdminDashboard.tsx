@@ -14,10 +14,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ArrowLeft, Shield, Crown, Users, CheckCircle2, XCircle, RefreshCcw, Loader2, Mail, Send, Pencil, Gift, Settings2, Calendar, Sparkles, Globe } from "lucide-react";
+import { ArrowLeft, Shield, Crown, Users, CheckCircle2, XCircle, RefreshCcw, Loader2, Mail, Send, Pencil, Gift, Settings2, Calendar, Sparkles, Globe, Flag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { OffersPanel } from "@/components/OffersPanel";
+import { ContentReportsPanel } from "@/components/ContentReportsPanel";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { ActiveBarbersCard } from "@/components/ActiveBarbersCard";
 import { DailyBriefingCard } from "@/components/DailyBriefingCard";
@@ -33,6 +34,7 @@ const TABS = [
   { key: "settings", label: "Settings", short: "Settings", Icon: Settings2 },
   { key: "offers", label: "Offers", short: "Offers", Icon: Gift },
   { key: "stripe", label: "Stripe", short: "Stripe", Icon: Crown },
+  { key: "reports", label: "Reports", short: "Reports", Icon: Flag },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 const tabMotion = {
@@ -690,6 +692,12 @@ export default function SuperAdminDashboard() {
       {tab === "offers" && (
       <motion.div key="offers" {...tabMotion}>
         <OffersPanel />
+      </motion.div>
+      )}
+
+      {tab === "reports" && (
+      <motion.div key="reports" {...tabMotion} className="mx-auto max-w-3xl px-4 py-6">
+        <ContentReportsPanel />
       </motion.div>
       )}
       </AnimatePresence>
